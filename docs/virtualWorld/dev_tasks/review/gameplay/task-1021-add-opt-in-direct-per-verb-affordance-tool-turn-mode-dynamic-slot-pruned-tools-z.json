@@ -43,29 +43,31 @@
     "acceptance": [
       {
         "text": "engine/agent/tier_tools.py (or tool-mode module) builds direct per-verb OpenAI-compatible tools (speak, recall, look, plan, approach, drink, eat, use, drop, examine, take, go, search, rest, open, close) tagged [FREE]/[MINOR]/[MAJOR], grounded with live room items/exits/people and graph inventory (EDGE_INVENTORY), and dynamically pruned each round from Player.action_points and used_this_turn (dropping major verbs when major==0, minor verbs when minor==0 and major==0, and plan/look once used).",
-        "done": false
+        "done": true
       },
       {
         "text": "A dedicated zero-JSON tool-mode prompt builder (using build_character_state + build_room_context + recent memories, with zero legacy JSON schema cues) drives multi-round tool-calling turns with Auto max_tokens (omitted when 0), server-side apply_action_gate enforcement, stray </think> stripping, and literal 'null'/'none' arg sanitization.",
-        "done": false
+        "done": true
       },
       {
         "text": "Opt-in toggle (agentToolMode / maxToolRounds) is exposed in Settings (static/js/config.ts + UI) and wired through AgentRunner / AgentEngine while keeping existing 1-shot JSON and ActionInterpreter (task-943) modes intact for non-tool-calling RP fine-tunes.",
-        "done": false
+        "done": true
       },
       {
         "text": "Unit and headless e2e tests in tests/test_agent_tier_tools.py verify dynamic tool pruning per round, zero unaffordable slot leaks, graph inventory grounding, and clean turn termination.",
-        "done": false
+        "done": true
       }
     ],
     "files": [
       "prototypes/test_agentic_tier_tools.py",
+      "engine/agent/tier_tools.py",
       "engine/agent/runner.py",
       "engine/agent/llm_client.py",
       "engine/agent/prompt_builder/turn_prompts.py",
       "routes/agent_ops.py",
       "static/js/config.ts",
       "static/js/agent-engine.ts",
+      "templates/index.html",
       "tests/test_agent_tier_tools.py"
     ],
     "custom": {
@@ -78,10 +80,16 @@
       "[[Gameplay/Turn Queue & Human Turns]]"
     ],
     "docs": [],
-    "commits": [],
+    "commits": [
+      "77fdb044"
+    ],
     "urls": []
   },
-  "evidence": [],
+  "evidence": [
+    "npm run build:ts: 0 errors",
+    "node tools/unit/run.cjs test_config_schema: 3 passed, 0 failed",
+    "pytest tests/test_agent_tier_tools.py tests/test_agent_python_loop.py -q: 9 passed in 1.19s"
+  ],
   "invalidation": null,
   "extra": {},
   "history": [
