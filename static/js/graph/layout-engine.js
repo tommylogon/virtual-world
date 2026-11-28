@@ -519,7 +519,48 @@ window.GraphLayoutEngine = {
             if (p.y > maxY)
                 maxY = p.y;
         }
-        return any ? { minX, minY, maxX, maxY } : null;
+        if (any)
+            return { minX, minY, maxX, maxY };
+        // Unpainted (non-grid) world fallback: build a robust frame from area
+        // nodes so extreme runaway coords (e.g. 68,000px outliers) or stale
+        // items from a different coordinate scale are rejected by seedFor().
+        const areaPts = [];
+        for (const id of Object.keys(nodesObj || {})) {
+            const n = nodesObj[id];
+            if (!n || n.type !== 'area')
+                continue;
+            const props = n.properties || {};
+            const x = props.x, y = props.y;
+            if (typeof x === 'number' && typeof y === 'number' && isFinite(x) && isFinite(y)) {
+                areaPts.push({ x, y });
+            }
+        }
+        if (areaPts.length < 2)
+            return null;
+        const xs = areaPts.map((p) => p.x).sort((a, b) => a - b);
+        const ys = areaPts.map((p) => p.y).sort((a, b) => a - b);
+        const medX = xs[Math.floor(xs.length / 2)];
+        const medY = ys[Math.floor(ys.length / 2)];
+        const devX = xs.map((v) => Math.abs(v - medX)).sort((a, b) => a - b);
+        const devY = ys.map((v) => Math.abs(v - medY)).sort((a, b) => a - b);
+        const spanFloor = Math.max(800, LE.mapSpacing() * 4);
+        const tolX = Math.max(spanFloor, devX[Math.floor(devX.length / 2)] * 6);
+        const tolY = Math.max(spanFloor, devY[Math.floor(devY.length / 2)] * 6);
+        let aMinX = Infinity, aMinY = Infinity, aMaxX = -Infinity, aMaxY = -Infinity, kept = 0;
+        for (const p of areaPts) {
+            if (Math.abs(p.x - medX) > tolX || Math.abs(p.y - medY) > tolY)
+                continue;
+            kept++;
+            if (p.x < aMinX)
+                aMinX = p.x;
+            if (p.y < aMinY)
+                aMinY = p.y;
+            if (p.x > aMaxX)
+                aMaxX = p.x;
+            if (p.y > aMaxY)
+                aMaxY = p.y;
+        }
+        return kept >= 2 ? { minX: aMinX, minY: aMinY, maxX: aMaxX, maxY: aMaxY } : null;
     },
     /**
      * The one seed rule (task-769): *where does a node start?* This is the

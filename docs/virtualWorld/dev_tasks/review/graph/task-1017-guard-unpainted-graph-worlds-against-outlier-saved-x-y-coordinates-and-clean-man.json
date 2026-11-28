@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "id": "task-1017",
+  "kind": "task",
+  "number": 1017,
+  "title": "Guard unpainted graph worlds against outlier saved x/y coordinates and clean mansion.json runaway nodes",
+  "status": "review",
+  "priority": "high",
+  "area": "graph",
+  "tags": [
+    "graph",
+    "layout",
+    "mansion",
+    "bug"
+  ],
+  "created": "2026-11-28",
+  "updated": "2026-11-28",
+  "horizon": "",
+  "effort": "S",
+  "goal": "",
+  "relations": {
+    "blocks": [],
+    "blocked_by": [],
+    "depends_on": [],
+    "related": [],
+    "parent": null,
+    "children": [],
+    "supersedes": [],
+    "superseded_by": [],
+    "invalidates": [],
+    "invalidated_by": []
+  },
+  "sections": {
+    "what": "Extend GraphLayoutEngine's task-769 frame guard to unpainted (non-grid) worlds so extreme outlier saved coordinates (like way_kitchen_garden_door at 68418.8, 53321.4) and stale item frames from a different coordinate scale are rejected on load instead of drawing laser-beam edges and crushing camera fit(). Also clean the stale outlier coordinates in data/scenarios/mansion.json.",
+    "why": "task-769's paintedFrame() only guards worlds with painted cells; on unpainted worlds like mansion.json, paintedFrame() returns null so seedFor() trusts any saved x/y, causing a 68k-px outlier and mixed-scale item coordinates to stretch edges diagonally across the whole canvas on start.",
+    "how": "1. Extend GraphLayoutEngine.paintedFrame(nodesObj) in static/js/graph/layout-engine.ts so when no painted cells exist, it computes a robust bounding frame from area nodes (or median-anchored cluster when areas have saved coords) with generous margin, rejecting extreme outliers like (68418.8, 53321.4) or stale multi-thousand-px item frames from another layout pass.\n2. Clean stale runaway coordinates in data/scenarios/mansion.json (remove x/y from way_kitchen_garden_door and misaligned items that sit thousands of px from the area cluster) so mansion opens cleanly immediately.\n3. Add a focused JS unit test in tools/unit/test_layout_seed.js and run npm run build:ts + node tools/unit/run.cjs test_layout_seed.",
+    "verify": "npm run build:ts (0 errors) and node tools/unit/run.cjs test_layout_seed passes.",
+    "acceptance": [
+      {
+        "text": "GraphLayoutEngine.paintedFrame / seedFor (in static/js/graph/layout-engine.ts) also rejects extreme outlier saved canvas x/y coordinates on unpainted (non-grid) worlds by computing an area-anchored or robust median frame when no painted cells exist, preventing laser-beam edges and 68k-pixel camera zoom-outs on load.",
+        "done": false
+      },
+      {
+        "text": "data/scenarios/mansion.json has way_kitchen_garden_door's runaway (68418.8, 53321.4) coordinates removed and misaligned item coordinates cleared so all mansion nodes open cleanly clustered around their parent areas.",
+        "done": false
+      },
+      {
+        "text": "npm run build:ts compiles with 0 errors and a unit test verifies outlier saved x/y coordinates are rejected by seedFor() on unpainted worlds.",
+        "done": false
+      }
+    ],
+    "files": [
+      "static/js/graph/layout-engine.ts",
+      "data/scenarios/mansion.json",
+      "tools/unit/test_layout_seed.js"
+    ],
+    "custom": {
+      "browser_ui": "Intended UI home: Main Graph view (Whole world / Graph mode) when loading mansion or any unpainted scenario with stale/outlier saved coordinates.\n\nManual verification steps:\n1. Load mansion scenario with physics paused.\n2. Confirm no diagonal laser-beam edges or 68k-px zoom-out occur; areas and items open cleanly clustered without runaway nodes."
+    }
+  },
+  "links": {
+    "wiki": [
+      "[[World Building/Graph View]]"
+    ],
+    "docs": [],
+    "commits": [],
+    "urls": []
+  },
+  "evidence": [],
+  "invalidation": null,
+  "extra": {},
+  "history": [
+    {
+      "from": "inprogress",
+      "to": "review",
+      "at": "2026-11-28T16:51:37Z"
+    }
+  ]
+}

@@ -2,18 +2,16 @@
   "current_area": "library",
   "players_in_area": [
     {
-      "name": "elena vance",
-      "state": "awake",
-      "description": "a woman in her early thirties with a lean, capable build. her skin is fair and lightly scarred from years of field work, the most notable being a thin white line cutting through her left eyebrow. her face is practical rather than pretty, with high cheekbones, a straight nose, and a mouth more often set in a thoughtful line than a smile. her dark hair, when loose, falls past her shoulders. her breasts are small and firm, reflecting an athletic, functional physique rather than a curvaceous one.\nelena vance is wearing black hair tie on their head, field jacket over sports bra on their torso, dark cargo pants over cotton briefs on their legs, hiking boots on their feet, flashlight in their left hand.",
+      "name": "miki",
+      "state": "dead",
+      "description": "a fair-skinned woman in her mid-twenties stands nearly five-foot-eight with an absurdly plush hourglass figure, her k-cup chest straining a grey tank top beneath a half-open grey-and-black striped hoodie that only emphasizes the dramatic contrast between her slender waist and her wide, heavy hips. ragged-cut dirty-blonde twin tails - darker at the roots - are gathered with pink star bands and pinned with an upside-down cross and a black hollow star, while black ear cuffs and a blue butterfly earring frame a face shadowed by deep dark bags, lit by aggressive pinkish-red eyes, and sharpened by prominent protruding canines top and bottom. a black choker layered with a syringe necklace sits at her throat beside a faded bite mark between her neck and left shoulder, and more healed marks scatter across her elsewhere - a pale scar across the left of her lower stomach, faded tooth-marks on her upper right arm, left outer thigh, and above her right knee. torn black thigh-highs layer over grey-black striped stockings on her legs, a high-cut black thong peeking at the hip where wisps of dirty-blonde pubic hair escape its edges, and she holds a phone loosely in her right hand.",
       "activity": null,
-      "holding": [
-        "flashlight"
-      ],
+      "holding": [],
       "wearing": [
-        "black hair tie",
-        "field jacket",
-        "dark cargo pants",
-        "hiking boots"
+        "syringe necklace",
+        "grey-black striped hoodie",
+        "Black Short Shorts",
+        "blue butterfly earring"
       ],
       "at_way_id": null,
       "spatial_position": null
@@ -417,7 +415,8 @@
           "trust": 0,
           "attraction": 0,
           "fear": 0,
-          "resentment": 0
+          "resentment": 0,
+          "name": "miki"
         }
       },
       "activity": null,
@@ -633,7 +632,9 @@
               "item_tainted_wine",
               "item_glasses_case",
               "item_bookshelf_item",
-              "item_notebook"
+              "item_notebook",
+              "inv_miki_phone",
+              "body_miki"
             ],
             "exits_seen": []
           },
@@ -659,7 +660,9 @@
             "item_tainted_wine",
             "item_glasses_case",
             "item_bookshelf_item",
-            "item_notebook"
+            "item_notebook",
+            "inv_miki_phone",
+            "body_miki"
           ],
           "id": "mem_1792598670134_980",
           "importance": 6,
@@ -683,6 +686,7 @@
             "diary",
             "documents",
             "drink",
+            "electric",
             "evidence",
             "fire",
             "fireplace",
@@ -691,17 +695,20 @@
             "heat_source",
             "key",
             "letter",
+            "light_source",
             "mechanism",
             "metal",
             "mystery",
             "observed",
             "occult",
             "paper",
+            "phone",
             "portrait",
             "secret",
             "skepticism",
             "supplies",
             "tea",
+            "toggleable",
             "tool",
             "warmth",
             "water",
@@ -709,11 +716,191 @@
             "wine",
             "wooden"
           ],
-          "text": "Observed library: desk, drawer, diary, letter_opener, strange_compass, fireplace, love_letters, portrait, iron_key, teacup, water_pitcher, tainted_wine, glasses_case, bookshelf_item, gardener's notebook.",
+          "text": "Observed library: desk, drawer, diary, letter_opener, strange_compass, fireplace, love_letters, portrait, iron_key, teacup, water_pitcher, tainted_wine, glasses_case, bookshelf_item, gardener's notebook, phone, miki's Body.",
           "tick": 0,
-          "timestamp": 1795525566.5353713,
+          "timestamp": 1795884023.168894,
           "type": "reaction",
-          "visits": 5
+          "visits": 7
+        },
+        {
+          "id": "mem_1795569286319_103",
+          "text": "Foyer door with skull keyhole resisted, then scratching echoed from inside walls as we stepped toward the library together.",
+          "tick": -15,
+          "timestamp": 1795569286.3191667,
+          "importance": 6,
+          "type": "event",
+          "location": "foyer",
+          "entity_ids": [
+            "area_library",
+            "player_elena_vance",
+            "player_miki"
+          ],
+          "embedding": null,
+          "tags": [
+            "paranormal",
+            "foyer",
+            "scratching",
+            "library",
+            "rel:miki"
+          ],
+          "emotion": {
+            "label": "excited",
+            "intensity": 5
+          },
+          "emotions": {
+            "who": "miki",
+            "why": "partner on this investigation",
+            "data": {
+              "trust": 5.0,
+              "fear": 2.0,
+              "respect": 5.0,
+              "familiarity": 5.0
+            }
+          },
+          "memory_emotions": [
+            {
+              "label": "excited",
+              "intensity": 5
+            }
+          ],
+          "salience_override": 0,
+          "source": "manual",
+          "world_datetime": "0001-01-01T07:45:00",
+          "relationship_deltas": [
+            {
+              "who": "miki",
+              "why": "partner on this investigation",
+              "data": {
+                "trust": 5.0,
+                "fear": 2.0,
+                "respect": 5.0,
+                "familiarity": 5.0
+              }
+            }
+          ],
+          "category": "episodic",
+          "confidence": 0.828,
+          "activation": 0.895,
+          "reinforcements": 0,
+          "last_recalled_tick": null,
+          "source_memory_ids": [],
+          "contradicts": [
+            "mem_1795569286708_286"
+          ],
+          "reflection_depth": 0,
+          "generation_depth": 0,
+          "lane": "palimpsest"
+        },
+        {
+          "id": "mem_1795569286319_103_exp",
+          "text": "Always tap walls before entering unfamiliar rooms",
+          "tick": -15,
+          "timestamp": 1795569286.3191667,
+          "importance": 5,
+          "type": "expectation",
+          "category": "procedural",
+          "location": "foyer",
+          "entity_ids": [
+            "area_library",
+            "player_elena_vance",
+            "player_miki"
+          ],
+          "embedding": null,
+          "tags": [
+            "expectation"
+          ],
+          "source": "manual",
+          "confidence": 0.92,
+          "reflection_depth": 1,
+          "generation_depth": 1,
+          "source_memory_ids": [
+            "mem_1795569286319_103"
+          ],
+          "lane": "palimpsest",
+          "contradicts": [],
+          "activation": 1.0,
+          "reinforcements": 0,
+          "last_recalled_tick": null
+        },
+        {
+          "id": "mem_1795569286511_122",
+          "text": "Miki pressed her ear to the doorframe, humming thoughtfully.",
+          "tick": -15,
+          "timestamp": 1795569286.5112922,
+          "importance": 4,
+          "type": "observation",
+          "location": "foyer",
+          "entity_ids": [
+            "area_library",
+            "player_elena_vance",
+            "player_miki"
+          ],
+          "embedding": null,
+          "tags": [
+            "paranormal",
+            "foyer",
+            "scratching",
+            "library"
+          ],
+          "emotion": null,
+          "emotions": null,
+          "memory_emotions": [],
+          "salience_override": 0,
+          "source": "manual",
+          "world_datetime": "0001-01-01T07:45:00",
+          "category": "episodic",
+          "confidence": 0.78,
+          "source_memory_ids": [
+            "mem_1795569286319_103"
+          ],
+          "activation": 0.85,
+          "reinforcements": 0,
+          "last_recalled_tick": null,
+          "contradicts": [],
+          "reflection_depth": 0,
+          "generation_depth": 0,
+          "lane": "palimpsest"
+        },
+        {
+          "id": "mem_1795569286708_286",
+          "text": "That scratching wasn't wind. Something was in the walls.",
+          "tick": -15,
+          "timestamp": 1795569286.7083385,
+          "importance": 5,
+          "type": "thought",
+          "location": "foyer",
+          "entity_ids": [
+            "area_library",
+            "player_elena_vance",
+            "player_miki"
+          ],
+          "embedding": null,
+          "tags": [
+            "paranormal",
+            "foyer",
+            "scratching",
+            "library"
+          ],
+          "emotion": null,
+          "emotions": null,
+          "memory_emotions": [],
+          "salience_override": 0,
+          "source": "manual",
+          "world_datetime": "0001-01-01T07:45:00",
+          "category": "belief",
+          "confidence": 0.85,
+          "source_memory_ids": [
+            "mem_1795569286319_103"
+          ],
+          "activation": 0.955,
+          "reinforcements": 0,
+          "last_recalled_tick": null,
+          "contradicts": [
+            "mem_1795569286319_103"
+          ],
+          "reflection_depth": 0,
+          "generation_depth": 0,
+          "lane": "palimpsest"
         }
       ],
       "schedule": [],
@@ -722,11 +909,11 @@
       "obligations": [],
       "mosiac": {
         "character": "elena vance",
-        "tick": 1050190560,
+        "tick": 0,
         "M": "the need to satisfy thirst",
         "O": [],
         "S": {
-          "now": 1080,
+          "now": 480,
           "step": null,
           "day": "no schedule"
         },
@@ -1262,11 +1449,11 @@
       "obligations": [],
       "mosiac": {
         "character": "ghost",
-        "tick": 1050190560,
+        "tick": 0,
         "M": "the need to satisfy hunger",
         "O": [],
         "S": {
-          "now": 1080,
+          "now": 480,
           "step": null,
           "day": "no schedule"
         },
@@ -1937,11 +2124,11 @@
       "obligations": [],
       "mosiac": {
         "character": "jake halloway",
-        "tick": 1050190560,
+        "tick": 0,
         "M": "",
         "O": [],
         "S": {
-          "now": 1080,
+          "now": 480,
           "step": null,
           "day": "no schedule"
         },
@@ -2524,11 +2711,11 @@
       "obligations": [],
       "mosiac": {
         "character": "kayla jenkins",
-        "tick": 1050190560,
+        "tick": 0,
         "M": "the need to satisfy hunger",
         "O": [],
         "S": {
-          "now": 1080,
+          "now": 480,
           "step": null,
           "day": "no schedule"
         },
@@ -3104,11 +3291,11 @@
       "obligations": [],
       "mosiac": {
         "character": "kyrie johansen",
-        "tick": 1050190560,
+        "tick": 0,
         "M": "",
         "O": [],
         "S": {
-          "now": 1080,
+          "now": 480,
           "step": null,
           "day": "no schedule"
         },
@@ -3249,7 +3436,7 @@
       "patrol_route": [],
       "patrol_index": 0,
       "feels_like": 18,
-      "current_carry_weight": 3.1900000000000004,
+      "current_carry_weight": 3.19,
       "max_carry_capacity": 100.0,
       "at_way_id": null,
       "facing": null,
@@ -3291,7 +3478,7 @@
         "WIS": 8
       },
       "vitals": {
-        "HP": 0,
+        "HP": 0.0,
         "Max_HP": 100,
         "Hunger": 80,
         "Thirst": 80,
@@ -3819,23 +4006,7 @@
               "smell": "old paper and copper",
               "temperature": 15
             },
-            "items_seen": [
-              "item_desk",
-              "item_drawer",
-              "item_diary",
-              "item_letter_opener",
-              "item_strange_compass",
-              "item_fireplace",
-              "item_love_letters",
-              "item_portrait",
-              "item_iron_key",
-              "item_teacup",
-              "item_water_pitcher",
-              "item_tainted_wine",
-              "item_glasses_case",
-              "item_bookshelf_item",
-              "item_notebook"
-            ],
+            "items_seen": [],
             "exits_seen": []
           },
           "embedding": null,
@@ -3853,22 +4024,7 @@
             "why": "We're in this together and she hasn't reacted yet - i hope she's as spooked as i am"
           },
           "entity_ids": [
-            "area_library",
-            "item_desk",
-            "item_drawer",
-            "item_diary",
-            "item_letter_opener",
-            "item_strange_compass",
-            "item_fireplace",
-            "item_love_letters",
-            "item_portrait",
-            "item_iron_key",
-            "item_teacup",
-            "item_water_pitcher",
-            "item_tainted_wine",
-            "item_glasses_case",
-            "item_bookshelf_item",
-            "item_notebook"
+            "area_library"
           ],
           "id": "mem_1788891822831_432",
           "importance": 9,
@@ -3917,11 +4073,11 @@
             "wine",
             "wooden"
           ],
-          "text": "Observed library: desk, drawer, diary, letter_opener, strange_compass, fireplace, love_letters, portrait, iron_key, teacup, water_pitcher, tainted_wine, glasses_case, bookshelf_item, gardener's notebook.",
+          "text": "Observed library: nothing notable.",
           "tick": 0,
-          "timestamp": 1795525566.5473812,
+          "timestamp": 1795884023.1798944,
           "type": "reaction",
-          "visits": 27,
+          "visits": 29,
           "category": "social",
           "activation": 1.0,
           "confidence": 0.7,
@@ -4109,11 +4265,11 @@
       "obligations": [],
       "mosiac": {
         "character": "miki",
-        "tick": 1050190560,
+        "tick": 0,
         "M": "self_discovery_and_intimacy",
         "O": [],
         "S": {
-          "now": 1080,
+          "now": 480,
           "step": null,
           "day": "no schedule"
         },
@@ -4274,7 +4430,7 @@
       "patrol_route": [],
       "patrol_index": 0,
       "feels_like": 17,
-      "current_carry_weight": 2.6199999999999997,
+      "current_carry_weight": 2.62,
       "max_carry_capacity": 100.0,
       "at_way_id": null,
       "facing": null,
@@ -4697,11 +4853,11 @@
       "obligations": [],
       "mosiac": {
         "character": "sammy lopez",
-        "tick": 1050190560,
+        "tick": 0,
         "M": "",
         "O": [],
         "S": {
-          "now": 1080,
+          "now": 480,
           "step": null,
           "day": "no schedule"
         },
@@ -5323,9 +5479,9 @@
           ],
           "text": "Observed slaughterhouse: meat_hooks, bones, cleaver_rack, blood_stains, remains.",
           "tick": 0,
-          "timestamp": 1795525566.5523908,
+          "timestamp": 1795884023.1838958,
           "type": "reaction",
-          "visits": 4
+          "visits": 6
         }
       ],
       "schedule": [],
@@ -5334,11 +5490,11 @@
       "obligations": [],
       "mosiac": {
         "character": "the butcher",
-        "tick": 1050190560,
+        "tick": 0,
         "M": "the need to satisfy hunger",
         "O": [],
         "S": {
-          "now": 1080,
+          "now": 480,
           "step": null,
           "day": "no schedule"
         },
@@ -5877,11 +6033,11 @@
       "obligations": [],
       "mosiac": {
         "character": "whiskers",
-        "tick": 1050190560,
+        "tick": 0,
         "M": "the need to satisfy thirst",
         "O": [],
         "S": {
-          "now": 1080,
+          "now": 480,
           "step": null,
           "day": "no schedule"
         },
@@ -6465,11 +6621,11 @@
       "obligations": [],
       "mosiac": {
         "character": "zoe",
-        "tick": 1050190560,
+        "tick": 0,
         "M": "",
         "O": [],
         "S": {
-          "now": 1080,
+          "now": 480,
           "step": null,
           "day": "no schedule"
         },
@@ -6621,11 +6777,11 @@
       "wearing": []
     }
   },
-  "active_player": "miki",
-  "game_time": "18:00:00",
-  "time_ticks": 1050190560,
+  "active_player": "elena vance",
+  "game_time": "08:00:00",
+  "time_ticks": 0,
   "time_per_tick_minutes": 1.0,
-  "clock_start_hour": 18,
+  "clock_start_hour": 8,
   "clock_start_minute": 0,
   "graph": {
     "nodes": {
@@ -7273,7 +7429,7 @@
           "weight": 0.4
         },
         "created": 1784318436.327297,
-        "updated": 1784318436.327297
+        "updated": 1795884339.9657128
       },
       "inv_elena vance_flashlight": {
         "id": "inv_elena vance_flashlight",
@@ -7320,7 +7476,7 @@
           "weight": 0.3
         },
         "created": 1784318436.327297,
-        "updated": 1792688986.742601
+        "updated": 1795884339.9657128
       },
       "inv_elena vance_lighter": {
         "id": "inv_elena vance_lighter",
@@ -7358,7 +7514,7 @@
           "weight": 0.05
         },
         "created": 1784318436.327297,
-        "updated": 1788802855.8716133
+        "updated": 1795884339.9667137
       },
       "inv_elena vance_notebook": {
         "id": "inv_elena vance_notebook",
@@ -7397,7 +7553,7 @@
           "weight": 0.2
         },
         "created": 1784318436.327297,
-        "updated": 1784318436.327297
+        "updated": 1795884339.9667137
       },
       "inv_elena vance_protein_bar": {
         "id": "inv_elena vance_protein_bar",
@@ -7507,7 +7663,7 @@
           "weight": 0.2
         },
         "created": 1784318436.327297,
-        "updated": 1792663412.9782016
+        "updated": 1795884339.9667137
       },
       "inv_elena vance_water_bottle": {
         "id": "inv_elena vance_water_bottle",
@@ -7646,7 +7802,7 @@
           "weight": 0.5
         },
         "created": 1784318436.327297,
-        "updated": 1792626023.2124894
+        "updated": 1795884339.9667137
       },
       "inv_miki_earbuds": {
         "id": "inv_miki_earbuds",
@@ -7697,7 +7853,7 @@
           "weight": 0.05
         },
         "created": 1784318436.327297,
-        "updated": 1784318436.327297
+        "updated": 1795884339.9667137
       },
       "inv_miki_granola_bar": {
         "id": "inv_miki_granola_bar",
@@ -7769,7 +7925,7 @@
           "weight": 0.15
         },
         "created": 1784318436.327297,
-        "updated": 1792689007.042906
+        "updated": 1795884339.9667137
       },
       "inv_miki_phone": {
         "id": "inv_miki_phone",
@@ -7821,7 +7977,7 @@
           "weight": 0.3
         },
         "created": 1784318436.327297,
-        "updated": 1785487295.6624057
+        "updated": 1795884339.9667137
       },
       "inv_miki_portable_charger": {
         "id": "inv_miki_portable_charger",
@@ -7882,7 +8038,7 @@
           "weight": 0.2
         },
         "created": 1784318436.327297,
-        "updated": 1784318436.327297
+        "updated": 1795884339.9667137
       },
       "inv_miki_talisman": {
         "id": "inv_miki_talisman",
@@ -7925,7 +8081,7 @@
           "weight": 0.05
         },
         "created": 1784318436.327297,
-        "updated": 1784318436.327297
+        "updated": 1795884339.9667137
       },
       "inv_miki_water_bottle": {
         "id": "inv_miki_water_bottle",
@@ -7974,7 +8130,7 @@
           "weight": 0.4
         },
         "created": 1784318436.327297,
-        "updated": 1784318436.327297
+        "updated": 1795884339.9667137
       },
       "inv_the butcher_apron": {
         "id": "inv_the butcher_apron",
@@ -8021,7 +8177,7 @@
           "weight": 2
         },
         "created": 1784318436.327297,
-        "updated": 1785440988.659557
+        "updated": 1795884339.9667137
       },
       "inv_the butcher_cleaver": {
         "id": "inv_the butcher_cleaver",
@@ -8054,7 +8210,7 @@
           "weight": 3
         },
         "created": 1784318436.327297,
-        "updated": 1785440745.0159216
+        "updated": 1795884339.9667137
       },
       "inv_the butcher_hook": {
         "id": "inv_the butcher_hook",
@@ -8086,7 +8242,7 @@
           "weight": 1
         },
         "created": 1784318436.327297,
-        "updated": 1785440854.9323337
+        "updated": 1795884339.9667137
       },
       "item_ace_bandage": {
         "id": "item_ace_bandage",
@@ -8129,7 +8285,7 @@
           "weight": 0.1
         },
         "created": 1784318723.3983161,
-        "updated": 1784318723.3983161
+        "updated": 1795884339.9667137
       },
       "item_altar": {
         "id": "item_altar",
@@ -8168,12 +8324,10 @@
             }
           ],
           "uses": -1,
-          "weight": 200,
-          "x": 4959.8,
-          "y": 5977
+          "weight": 200
         },
         "created": 1784318436.3212945,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9667137
       },
       "item_apple_core": {
         "id": "item_apple_core",
@@ -8194,12 +8348,10 @@
             ]
           },
           "uses": -1,
-          "weight": 0.02,
-          "x": 4473.5,
-          "y": 2927.7
+          "weight": 0.02
         },
         "created": 1784318436.3252974,
-        "updated": 1792625715.5509021
+        "updated": 1795884339.9667137
       },
       "item_apple_tree": {
         "id": "item_apple_tree",
@@ -8223,12 +8375,10 @@
             ]
           },
           "uses": 3,
-          "weight": 1,
-          "x": 1230.5,
-          "y": 4024.9
+          "weight": 1
         },
         "created": 1784318436.3212945,
-        "updated": 1792625715.5509021
+        "updated": 1795884339.9667137
       },
       "item_augustus_letter": {
         "id": "item_augustus_letter",
@@ -8252,12 +8402,10 @@
             "clue"
           ],
           "uses": -1,
-          "weight": 0.02,
-          "x": 5023.9,
-          "y": 5930.1
+          "weight": 0.02
         },
         "created": 1784318436.3212945,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9667137
       },
       "item_barrel": {
         "id": "item_barrel",
@@ -8277,12 +8425,10 @@
             "container"
           ],
           "uses": -1,
-          "weight": 50,
-          "x": 4989.9,
-          "y": 4052.2
+          "weight": 50
         },
         "created": 1784318436.3212945,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9667137
       },
       "item_bed": {
         "id": "item_bed",
@@ -8307,12 +8453,10 @@
             "wooden"
           ],
           "uses": -1,
-          "weight": 100,
-          "x": 4177.1,
-          "y": 672.6
+          "weight": 100
         },
         "created": 1784318436.3222942,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9667137
       },
       "item_bed_g1": {
         "id": "item_bed_g1",
@@ -8337,12 +8481,10 @@
             "wooden"
           ],
           "uses": -1,
-          "weight": 30,
-          "x": 4869.4,
-          "y": 669.3
+          "weight": 30
         },
         "created": 1784318436.3232946,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9667137
       },
       "item_black basketball shorts": {
         "id": "item_black basketball shorts",
@@ -8392,7 +8534,7 @@
           "weight": 0.3
         },
         "created": 1785448332.3087213,
-        "updated": 1785448689.8621633
+        "updated": 1795884339.9667137
       },
       "item_black choker": {
         "id": "item_black choker",
@@ -8441,7 +8583,7 @@
           "weight": 0.02
         },
         "created": 1785487140.288658,
-        "updated": 1785487140.2886586
+        "updated": 1795884339.9667137
       },
       "item_black crop top": {
         "id": "item_black crop top",
@@ -8489,7 +8631,7 @@
           "weight": 0.15
         },
         "created": 1785495769.4916737,
-        "updated": 1785495769.4916744
+        "updated": 1795884339.9667137
       },
       "item_black ear cuff earrings": {
         "id": "item_black ear cuff earrings",
@@ -8538,7 +8680,7 @@
           "weight": 0.02
         },
         "created": 1785487194.0731115,
-        "updated": 1785487405.822062
+        "updated": 1795884339.9667137
       },
       "item_black hair tie": {
         "id": "item_black hair tie",
@@ -8599,7 +8741,7 @@
           "weight": 0.01
         },
         "created": 1785486899.0046604,
-        "updated": 1785486899.004661
+        "updated": 1795884339.9667137
       },
       "item_black high-cut thong": {
         "id": "item_black high-cut thong",
@@ -8633,7 +8775,7 @@
           "weight": 0.03
         },
         "created": 1785487225.0021968,
-        "updated": 1785487225.0021973
+        "updated": 1795884339.9667137
       },
       "item_black hollow star hair pin": {
         "id": "item_black hollow star hair pin",
@@ -8682,7 +8824,7 @@
           "weight": 0.01
         },
         "created": 1785487170.2744448,
-        "updated": 1785487372.013449
+        "updated": 1795884339.9667137
       },
       "item_black short shorts_1791066391499_726": {
         "id": "item_black short shorts_1791066391499_726",
@@ -8737,7 +8879,7 @@
           "weight": 0.3
         },
         "created": 1791066391.499139,
-        "updated": 1791066391.499139
+        "updated": 1795884339.9667137
       },
       "item_blood_stains": {
         "id": "item_blood_stains",
@@ -8757,12 +8899,10 @@
             "evidence"
           ],
           "uses": -1,
-          "weight": 0,
-          "x": 6108.2,
-          "y": 4440.5
+          "weight": 0
         },
         "created": 1784318436.326298,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9667137
       },
       "item_blue butterfly earring": {
         "id": "item_blue butterfly earring",
@@ -8811,7 +8951,7 @@
           "weight": 0.02
         },
         "created": 1785487201.7447498,
-        "updated": 1785487417.6983128
+        "updated": 1795884339.9667137
       },
       "item_blue_ribbon": {
         "id": "item_blue_ribbon",
@@ -8829,12 +8969,10 @@
           "skill_check": {},
           "tags": [],
           "uses": -1,
-          "weight": 0.01,
-          "x": 4305.7,
-          "y": 78.6
+          "weight": 0.01
         },
         "created": 1784318436.3232946,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9667137
       },
       "item_boarded_window": {
         "id": "item_boarded_window",
@@ -8871,12 +9009,10 @@
             }
           ],
           "uses": -1,
-          "weight": 0,
-          "x": 4913.1,
-          "y": 724.8
+          "weight": 0
         },
         "created": 1784318436.3232946,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9667137
       },
       "item_bone": {
         "id": "item_bone",
@@ -8900,12 +9036,10 @@
             "evidence"
           ],
           "uses": -1,
-          "weight": 1.5,
-          "x": 5039.7,
-          "y": 6006.4
+          "weight": 1.5
         },
         "created": 1784318436.3212945,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9667137
       },
       "item_bones": {
         "id": "item_bones",
@@ -8927,12 +9061,10 @@
             "evidence"
           ],
           "uses": -1,
-          "weight": 5,
-          "x": 6167,
-          "y": 4474.7
+          "weight": 5
         },
         "created": 1784318436.326298,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9667137
       },
       "item_bookshelf_item": {
         "id": "item_bookshelf_item",
@@ -8952,12 +9084,10 @@
             "furniture"
           ],
           "uses": -1,
-          "weight": 30,
-          "x": 2592.1,
-          "y": 1565.8
+          "weight": 30
         },
         "created": 1784318436.3192942,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9667137
       },
       "item_boxer briefs": {
         "id": "item_boxer briefs",
@@ -8990,7 +9120,7 @@
           "weight": 0.08
         },
         "created": 1785495555.9239302,
-        "updated": 1785495555.9239314
+        "updated": 1795884339.9667137
       },
       "item_brass_key": {
         "id": "item_brass_key",
@@ -9033,12 +9163,10 @@
             }
           ],
           "uses": -1,
-          "weight": 0.2,
-          "x": 2693.5,
-          "y": 3744.9
+          "weight": 0.2
         },
         "created": 1784318436.3212945,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9667137
       },
       "item_brass_key_2": {
         "id": "item_brass_key_2",
@@ -9063,12 +9191,10 @@
             "metal"
           ],
           "uses": -1,
-          "weight": 0.1,
-          "x": 4002.8,
-          "y": 4701.8
+          "weight": 0.1
         },
         "created": 1784318436.3222942,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9667137
       },
       "item_bread": {
         "id": "item_bread",
@@ -9089,12 +9215,10 @@
             ]
           },
           "uses": -1,
-          "weight": 0.5,
-          "x": 1842.3,
-          "y": 1101.6
+          "weight": 0.5
         },
         "created": 1784318436.3202963,
-        "updated": 1792625715.5509021
+        "updated": 1795884339.967712
       },
       "item_bread_plate": {
         "id": "item_bread_plate",
@@ -9144,12 +9268,10 @@
             }
           ],
           "uses": 1,
-          "weight": 0.3,
-          "x": 1066.7,
-          "y": 1511.5
+          "weight": 0.3
         },
         "created": 1784318436.3192942,
-        "updated": 1792625694.3331773
+        "updated": 1795884339.967712
       },
       "item_broken_key": {
         "id": "item_broken_key",
@@ -9187,12 +9309,10 @@
             }
           ],
           "uses": -1,
-          "weight": 0.1,
-          "x": 1028.1,
-          "y": 2295.3
+          "weight": 0.1
         },
         "created": 1784318436.3202963,
-        "updated": 1791069439.429711
+        "updated": 1795884339.967712
       },
       "item_calling_cards": {
         "id": "item_calling_cards",
@@ -9234,12 +9354,10 @@
             }
           ],
           "uses": -1,
-          "weight": 0.1,
-          "x": 1861.4,
-          "y": 2231.1
+          "weight": 0.1
         },
         "created": 1784318436.318297,
-        "updated": 1791069439.429711
+        "updated": 1795884339.967712
       },
       "item_candle": {
         "id": "item_candle",
@@ -9334,12 +9452,10 @@
             }
           ],
           "uses": 10,
-          "weight": 0.3,
-          "x": 3231.7,
-          "y": 1704.9
+          "weight": 0.3
         },
         "created": 1784318436.3192942,
-        "updated": 1791069439.429711
+        "updated": 1795884339.967712
       },
       "item_candle_21efe917": {
         "id": "item_candle_21efe917",
@@ -9368,12 +9484,10 @@
             "toggleable"
           ],
           "uses": 8,
-          "weight": 0.2,
-          "x": 4112.5,
-          "y": 4744.2
+          "weight": 0.2
         },
         "created": 1784318436.3222942,
-        "updated": 1791069439.429711
+        "updated": 1795884339.967712
       },
       "item_candle_attic": {
         "id": "item_candle_attic",
@@ -9402,12 +9516,10 @@
             "fire"
           ],
           "uses": 5,
-          "weight": 0.2,
-          "x": 4535.1,
-          "y": 2972.2
+          "weight": 0.2
         },
         "created": 1784318436.3252974,
-        "updated": 1791069439.429711
+        "updated": 1795884339.967712
       },
       "item_candle_holder": {
         "id": "item_candle_holder",
@@ -9433,12 +9545,10 @@
             "metal"
           ],
           "uses": -1,
-          "weight": 0.5,
-          "x": 5350.5,
-          "y": 1387.9
+          "weight": 0.5
         },
         "created": 1784318436.3222942,
-        "updated": 1791069439.429711
+        "updated": 1795884339.967712
       },
       "item_candle_stub": {
         "id": "item_candle_stub",
@@ -9550,12 +9660,10 @@
             }
           ],
           "uses": 6,
-          "weight": 0.05,
-          "x": 5885.5,
-          "y": 2700.3
+          "weight": 0.05
         },
         "created": 1784318436.3252974,
-        "updated": 1792625902.6909564
+        "updated": 1795884339.967712
       },
       "item_candlestick": {
         "id": "item_candlestick",
@@ -9706,12 +9814,10 @@
             }
           ],
           "uses": -1,
-          "weight": 2,
-          "x": 1132.8,
-          "y": 1553
+          "weight": 2
         },
         "created": 1784318436.3192942,
-        "updated": 1791069439.429711
+        "updated": 1795884339.967712
       },
       "item_candy_jar": {
         "id": "item_candy_jar",
@@ -9778,12 +9884,10 @@
             }
           ],
           "uses": 3,
-          "weight": 0.4,
-          "x": 5590.2,
-          "y": 777.4
+          "weight": 0.4
         },
         "created": 1784318436.3232946,
-        "updated": 1792625694.3331773
+        "updated": 1795884339.967712
       },
       "item_canned_peaches": {
         "id": "item_canned_peaches",
@@ -9834,12 +9938,10 @@
             }
           ],
           "uses": 1,
-          "weight": 0.8,
-          "x": 2880.7,
-          "y": 987
+          "weight": 0.8
         },
         "created": 1784318436.3202963,
-        "updated": 1792625694.3331773
+        "updated": 1795884339.967712
       },
       "item_cargo shorts": {
         "id": "item_cargo shorts",
@@ -9887,7 +9989,7 @@
           "weight": 0.5
         },
         "created": 1785495578.5568576,
-        "updated": 1785495578.5568588
+        "updated": 1795884339.967712
       },
       "item_chandelier": {
         "id": "item_chandelier",
@@ -9968,12 +10070,10 @@
             }
           ],
           "uses": -1,
-          "weight": 50,
-          "x": 1967.9,
-          "y": 2343.1
+          "weight": 50
         },
         "created": 1784318436.318297,
-        "updated": 1791069439.429711
+        "updated": 1795884339.967712
       },
       "item_child_bed": {
         "id": "item_child_bed",
@@ -9999,12 +10099,10 @@
             "child"
           ],
           "uses": -1,
-          "weight": 20,
-          "x": 6252.4,
-          "y": 1499.1
+          "weight": 20
         },
         "created": 1784318436.3252974,
-        "updated": 1791069439.429711
+        "updated": 1795884339.967712
       },
       "item_child_diary": {
         "id": "item_child_diary",
@@ -10029,12 +10127,10 @@
             "secret"
           ],
           "uses": -1,
-          "weight": 0.2,
-          "x": 6314.6,
-          "y": 1507.6
+          "weight": 0.2
         },
         "created": 1784318436.3242953,
-        "updated": 1791069439.429711
+        "updated": 1795884339.967712
       },
       "item_child_drawings": {
         "id": "item_child_drawings",
@@ -10057,12 +10153,10 @@
             "art"
           ],
           "uses": -1,
-          "weight": 0.05,
-          "x": 5652.7,
-          "y": 811
+          "weight": 0.05
         },
         "created": 1784318436.3232946,
-        "updated": 1791069439.429711
+        "updated": 1795884339.967712
       },
       "item_child_dress_item": {
         "id": "item_child_dress_item",
@@ -10101,12 +10195,10 @@
             }
           ],
           "uses": -1,
-          "weight": 0.3,
-          "x": 4287.7,
-          "y": 708.8
+          "weight": 0.3
         },
         "created": 1784318436.3222942,
-        "updated": 1791069439.429711
+        "updated": 1795884339.967712
       },
       "item_christmas_decorations": {
         "id": "item_christmas_decorations",
@@ -10125,12 +10217,10 @@
             "art"
           ],
           "uses": -1,
-          "weight": 3,
-          "x": 4557.9,
-          "y": 3037.2
+          "weight": 3
         },
         "created": 1784318436.3252974,
-        "updated": 1791069439.429711
+        "updated": 1795884339.967712
       },
       "item_cleaver_rack": {
         "id": "item_cleaver_rack",
@@ -10150,12 +10240,10 @@
             "metal"
           ],
           "uses": -1,
-          "weight": 10,
-          "x": 6146.7,
-          "y": 4544
+          "weight": 10
         },
         "created": 1784318436.326298,
-        "updated": 1791069439.429711
+        "updated": 1795884339.967712
       },
       "item_coat_rack": {
         "id": "item_coat_rack",
@@ -10192,12 +10280,10 @@
             }
           ],
           "uses": -1,
-          "weight": 15,
-          "x": 1817.1,
-          "y": 2542.3
+          "weight": 15
         },
         "created": 1784318436.318297,
-        "updated": 1791069439.429711
+        "updated": 1795884339.967712
       },
       "item_coffee_grinder": {
         "id": "item_coffee_grinder",
@@ -10218,12 +10304,10 @@
             ]
           },
           "uses": -1,
-          "weight": 2,
-          "x": 1909.6,
-          "y": 1131.5
+          "weight": 2
         },
         "created": 1784318436.3202963,
-        "updated": 1792625715.5509021
+        "updated": 1795884339.967712
       },
       "item_compression shorts": {
         "id": "item_compression shorts",
@@ -10256,7 +10340,7 @@
           "weight": 0.1
         },
         "created": 1785448349.0296483,
-        "updated": 1785448349.0296488
+        "updated": 1795884339.967712
       },
       "item_compression sports bra": {
         "id": "item_compression sports bra",
@@ -10304,7 +10388,7 @@
           "weight": 0.12
         },
         "created": 1785448340.4539683,
-        "updated": 1785448340.453969
+        "updated": 1795884339.967712
       },
       "item_cot": {
         "id": "item_cot",
@@ -10329,12 +10413,10 @@
             "wooden"
           ],
           "uses": -1,
-          "weight": 15,
-          "x": 5927,
-          "y": 2749.7
+          "weight": 15
         },
         "created": 1784318436.3252974,
-        "updated": 1791069439.429711
+        "updated": 1795884339.967712
       },
       "item_cotton briefs": {
         "id": "item_cotton briefs",
@@ -10367,7 +10449,7 @@
           "weight": 0.05
         },
         "created": 1785486934.5803323,
-        "updated": 1785486934.580333
+        "updated": 1795884339.967712
       },
       "item_crackers": {
         "id": "item_crackers",
@@ -10418,12 +10500,10 @@
             }
           ],
           "uses": 2,
-          "weight": 0.3,
-          "x": 2949.2,
-          "y": 1010.9
+          "weight": 0.3
         },
         "created": 1784318436.3202963,
-        "updated": 1792625694.3331773
+        "updated": 1795884339.967712
       },
       "item_crate": {
         "id": "item_crate",
@@ -10465,12 +10545,10 @@
             }
           ],
           "uses": -1,
-          "weight": 15,
-          "x": 5058.9,
-          "y": 4082.9
+          "weight": 15
         },
         "created": 1784318436.3212945,
-        "updated": 1791069439.429711
+        "updated": 1795884339.967712
       },
       "item_crib": {
         "id": "item_crib",
@@ -10490,12 +10568,10 @@
             "child"
           ],
           "uses": -1,
-          "weight": 15,
-          "x": 5678.2,
-          "y": 877.6
+          "weight": 15
         },
         "created": 1784318436.3232946,
-        "updated": 1791069439.429711
+        "updated": 1795884339.967712
       },
       "item_crystal_skull": {
         "id": "item_crystal_skull",
@@ -10591,12 +10667,10 @@
             }
           ],
           "uses": -1,
-          "weight": 2,
-          "x": 3243,
-          "y": 1773.6
+          "weight": 2
         },
         "created": 1784318436.3192942,
-        "updated": 1791069439.429711
+        "updated": 1795884339.967712
       },
       "item_crystal_skull_aa62bcdb": {
         "id": "item_crystal_skull_aa62bcdb",
@@ -10619,12 +10693,10 @@
             "ritual"
           ],
           "uses": -1,
-          "weight": 2,
-          "x": 4908.6,
-          "y": 4912
+          "weight": 2
         },
         "created": 1784318436.3222942,
-        "updated": 1791069439.429711
+        "updated": 1795884339.967712
       },
       "item_cupboard": {
         "id": "item_cupboard",
@@ -10648,12 +10720,10 @@
             "container"
           ],
           "uses": -1,
-          "weight": 20,
-          "x": 1921.9,
-          "y": 1205.1
+          "weight": 20
         },
         "created": 1784318436.3202963,
-        "updated": 1791069439.429711
+        "updated": 1795884339.967712
       },
       "item_dark cargo pants": {
         "id": "item_dark cargo pants",
@@ -10704,7 +10774,7 @@
           "weight": 0.8
         },
         "created": 1785486963.9314723,
-        "updated": 1785487098.1989224
+        "updated": 1795884339.967712
       },
       "item_dark trousers": {
         "id": "item_dark trousers",
@@ -10752,7 +10822,7 @@
           "weight": 0.8
         },
         "created": 1785495941.704726,
-        "updated": 1785495941.7047267
+        "updated": 1795884339.967712
       },
       "item_dead_vine": {
         "id": "item_dead_vine",
@@ -10790,12 +10860,10 @@
             }
           ],
           "uses": -1,
-          "weight": 5,
-          "x": 1091.1,
-          "y": 2240.8
+          "weight": 5
         },
         "created": 1784318436.3202963,
-        "updated": 1791069439.429711
+        "updated": 1795884339.968712
       },
       "item_denim cut-offs": {
         "id": "item_denim cut-offs",
@@ -10843,7 +10911,7 @@
           "weight": 0.3
         },
         "created": 1785495853.8306665,
-        "updated": 1785495853.830667
+        "updated": 1795884339.968712
       },
       "item_denim shorts_1792689082400_484": {
         "id": "item_denim shorts_1792689082400_484",
@@ -10898,7 +10966,7 @@
           "weight": 0.4
         },
         "created": 1792689082.4225,
-        "updated": 1792689082.4225
+        "updated": 1795884339.968712
       },
       "item_desk": {
         "id": "item_desk",
@@ -10922,12 +10990,10 @@
             "container"
           ],
           "uses": -1,
-          "weight": 40,
-          "x": 2692.6,
-          "y": 1644.9
+          "weight": 40
         },
         "created": 1784318436.3192942,
-        "updated": 1791069439.429711
+        "updated": 1795884339.968712
       },
       "item_diary": {
         "id": "item_diary",
@@ -10952,12 +11018,10 @@
             "secret"
           ],
           "uses": -1,
-          "weight": 0.5,
-          "x": 2755.9,
-          "y": 1705.3
+          "weight": 0.5
         },
         "created": 1784318436.3192942,
-        "updated": 1791069439.429711
+        "updated": 1795884339.968712
       },
       "item_dirt_path": {
         "id": "item_dirt_path",
@@ -10976,12 +11040,10 @@
             "outdoor"
           ],
           "uses": -1,
-          "weight": 0,
-          "x": 2808.6,
-          "y": 3773.9
+          "weight": 0
         },
         "created": 1784318436.3212945,
-        "updated": 1791069439.429711
+        "updated": 1795884339.968712
       },
       "item_doll": {
         "id": "item_doll",
@@ -11046,12 +11108,10 @@
             }
           ],
           "uses": -1,
-          "weight": 0.5,
-          "x": 6319.2,
-          "y": 1582.2
+          "weight": 0.5
         },
         "created": 1784318436.3242953,
-        "updated": 1791069439.429711
+        "updated": 1795884339.968712
       },
       "item_drawer": {
         "id": "item_drawer",
@@ -11075,12 +11135,10 @@
             "container"
           ],
           "uses": -1,
-          "weight": 8,
-          "x": 2686.8,
-          "y": 1726
+          "weight": 8
         },
         "created": 1784318436.3192942,
-        "updated": 1791069439.429711
+        "updated": 1795884339.968712
       },
       "item_duct tape jacket": {
         "id": "item_duct tape jacket",
@@ -11142,7 +11200,7 @@
           "weight": 1
         },
         "created": 1785495531.403617,
-        "updated": 1785495531.4036179
+        "updated": 1795884339.968712
       },
       "item_dust": {
         "id": "item_dust",
@@ -11189,12 +11247,10 @@
             }
           ],
           "uses": -1,
-          "weight": 0,
-          "x": 1910.7,
-          "y": 2385.6
+          "weight": 0
         },
         "created": 1784318436.318297,
-        "updated": 1791069439.429711
+        "updated": 1795884339.968712
       },
       "item_dust_scattered": {
         "id": "item_dust_scattered",
@@ -11210,12 +11266,10 @@
           "skill_check": {},
           "tags": [],
           "uses": -1,
-          "weight": 0,
-          "x": 3251.7,
-          "y": 1840.9
+          "weight": 0
         },
         "created": 1784318436.3192942,
-        "updated": 1791069439.429711
+        "updated": 1795884339.968712
       },
       "item_dusty overcoat": {
         "id": "item_dusty overcoat",
@@ -11261,7 +11315,7 @@
           "weight": 1
         },
         "created": 1786232269.7688723,
-        "updated": 1786232711.7861545
+        "updated": 1795884339.968712
       },
       "item_energy_drink": {
         "id": "item_energy_drink",
@@ -11322,7 +11376,7 @@
           "weight": 0.3
         },
         "created": 1784318736.2975852,
-        "updated": 1792688952.0358171
+        "updated": 1795884339.968712
       },
       "item_fabric bandage": {
         "id": "item_fabric bandage",
@@ -11383,7 +11437,7 @@
           "weight": 0.02
         },
         "created": 1785448365.3569589,
-        "updated": 1785448382.1830778
+        "updated": 1795884339.968712
       },
       "item_faded black band tee": {
         "id": "item_faded black band tee",
@@ -11431,7 +11485,7 @@
           "weight": 0.2
         },
         "created": 1785495517.2466033,
-        "updated": 1785495517.2466044
+        "updated": 1795884339.968712
       },
       "item_faded green tank top": {
         "id": "item_faded green tank top",
@@ -11496,7 +11550,7 @@
           "weight": 0.2
         },
         "created": 1785448323.6263068,
-        "updated": 1787061019.350538
+        "updated": 1795884339.968712
       },
       "item_family_photo": {
         "id": "item_family_photo",
@@ -11536,12 +11590,10 @@
             }
           ],
           "uses": -1,
-          "weight": 0.5,
-          "x": 1068.6,
-          "y": 1591.9
+          "weight": 0.5
         },
         "created": 1784318436.3202963,
-        "updated": 1791069439.429711
+        "updated": 1795884339.968712
       },
       "item_family_plot": {
         "id": "item_family_plot",
@@ -11581,12 +11633,10 @@
             }
           ],
           "uses": -1,
-          "weight": 0,
-          "x": 2806.5,
-          "y": 3841.7
+          "weight": 0
         },
         "created": 1784318436.3212945,
-        "updated": 1791069439.429711
+        "updated": 1795884339.968712
       },
       "item_field jacket": {
         "id": "item_field jacket",
@@ -11663,7 +11713,7 @@
           "weight": 1.5
         },
         "created": 1785486942.124217,
-        "updated": 1785487043.3043902
+        "updated": 1795884339.968712
       },
       "item_fireplace": {
         "id": "item_fireplace",
@@ -11703,12 +11753,10 @@
             }
           ],
           "uses": -1,
-          "weight": 100,
-          "x": 2712,
-          "y": 1815.5
+          "weight": 100
         },
         "created": 1784318436.3192942,
-        "updated": 1791069439.429711
+        "updated": 1795884339.968712
       },
       "item_flashlight": {
         "id": "item_flashlight",
@@ -11774,7 +11822,7 @@
           "weight": 0.3
         },
         "created": 1784318731.8000588,
-        "updated": 1784318731.8000588
+        "updated": 1795884339.968712
       },
       "item_flour": {
         "id": "item_flour",
@@ -11796,12 +11844,10 @@
             ]
           },
           "uses": -1,
-          "weight": 5,
-          "x": 2989,
-          "y": 1076.4
+          "weight": 5
         },
         "created": 1784318436.3202963,
-        "updated": 1792625715.5509021
+        "updated": 1795884339.968712
       },
       "item_flowers": {
         "id": "item_flowers",
@@ -11840,12 +11886,10 @@
             }
           ],
           "uses": -1,
-          "weight": 0.5,
-          "x": 1227.2,
-          "y": 3946.2
+          "weight": 0.5
         },
         "created": 1784318436.3212945,
-        "updated": 1791069439.429711
+        "updated": 1795884339.968712
       },
       "item_fountain": {
         "id": "item_fountain",
@@ -11884,12 +11928,10 @@
             }
           ],
           "uses": -1,
-          "weight": 200,
-          "x": 1319.5,
-          "y": 4040.7
+          "weight": 200
         },
         "created": 1784318436.3202963,
-        "updated": 1791069439.429711
+        "updated": 1795884339.968712
       },
       "item_garden_bench": {
         "id": "item_garden_bench",
@@ -11909,12 +11951,10 @@
             "outdoor"
           ],
           "uses": -1,
-          "weight": 100,
-          "x": 1332.9,
-          "y": 4108
+          "weight": 100
         },
         "created": 1784318436.3212945,
-        "updated": 1791069439.429711
+        "updated": 1795884339.968712
       },
       "item_garnet_ring": {
         "id": "item_garnet_ring",
@@ -11936,12 +11976,10 @@
             "metal"
           ],
           "uses": -1,
-          "weight": 0.02,
-          "x": 1088.1,
-          "y": 2328.2
+          "weight": 0.02
         },
         "created": 1784318436.3202963,
-        "updated": 1791069439.429711
+        "updated": 1795884339.968712
       },
       "item_ghostly_figure": {
         "id": "item_ghostly_figure",
@@ -11979,12 +12017,10 @@
             }
           ],
           "uses": -1,
-          "weight": 0,
-          "x": 5397.9,
-          "y": 1437.2
+          "weight": 0
         },
         "created": 1784318436.3222942,
-        "updated": 1791069439.429711
+        "updated": 1795884339.968712
       },
       "item_glasses_case": {
         "id": "item_glasses_case",
@@ -12024,12 +12060,10 @@
             }
           ],
           "uses": -1,
-          "weight": 0.2,
-          "x": 2720.8,
-          "y": 1891.5
+          "weight": 0.2
         },
         "created": 1784318436.3192942,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9694319
       },
       "item_granola_bar": {
         "id": "item_granola_bar",
@@ -12094,7 +12128,7 @@
           "weight": 0.5
         },
         "created": 1784318704.8783033,
-        "updated": 1792625715.5509021
+        "updated": 1795884339.9694319
       },
       "item_grey tank top": {
         "id": "item_grey tank top",
@@ -12158,7 +12192,7 @@
           "weight": 0.2
         },
         "created": 1785487210.1634223,
-        "updated": 1785487442.1965053
+        "updated": 1795884339.9694319
       },
       "item_grey-black striped hoodie": {
         "id": "item_grey-black striped hoodie",
@@ -12233,7 +12267,7 @@
           "weight": 0.9
         },
         "created": 1785487239.9441109,
-        "updated": 1785487239.9441113
+        "updated": 1795884339.9694319
       },
       "item_grey-black striped thigh-high": {
         "id": "item_grey-black striped thigh-high",
@@ -12282,7 +12316,7 @@
           "weight": 0.12
         },
         "created": 1785487271.694659,
-        "updated": 1785487271.6946595
+        "updated": 1795884339.9694319
       },
       "item_hair_tie": {
         "id": "item_hair_tie",
@@ -12333,7 +12367,7 @@
           "weight": 0.01
         },
         "created": 1784318704.8783033,
-        "updated": 1784318704.8783033
+        "updated": 1795884339.9694319
       },
       "item_hairbrush": {
         "id": "item_hairbrush",
@@ -12353,12 +12387,10 @@
             "accessory"
           ],
           "uses": -1,
-          "weight": 0.3,
-          "x": 4205.6,
-          "y": 751.6
+          "weight": 0.3
         },
         "created": 1784318436.3222942,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9694319
       },
       "item_headstone": {
         "id": "item_headstone",
@@ -12380,12 +12412,10 @@
             "occult"
           ],
           "uses": -1,
-          "weight": 500,
-          "x": 2749.8,
-          "y": 3876.3
+          "weight": 500
         },
         "created": 1784318436.3212945,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9694319
       },
       "item_heavy black boots": {
         "id": "item_heavy black boots",
@@ -12433,7 +12463,7 @@
           "weight": 2.5
         },
         "created": 1785495928.910455,
-        "updated": 1785495928.9104562
+        "updated": 1795884339.9694319
       },
       "item_hidden_note_doll": {
         "id": "item_hidden_note_doll",
@@ -12458,12 +12488,10 @@
             "secret"
           ],
           "uses": -1,
-          "weight": 0.01,
-          "x": 6279.4,
-          "y": 1647.5
+          "weight": 0.01
         },
         "created": 1784318436.3242953,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9694319
       },
       "item_hidden_shelf": {
         "id": "item_hidden_shelf",
@@ -12502,12 +12530,10 @@
             }
           ],
           "uses": -1,
-          "weight": 0,
-          "x": 4151.1,
-          "y": 4799.9
+          "weight": 0
         },
         "created": 1784318436.3222942,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9694319
       },
       "item_hiking boots": {
         "id": "item_hiking boots",
@@ -12555,7 +12581,7 @@
           "weight": 1.2
         },
         "created": 1785486972.24829,
-        "updated": 1785486972.2482905
+        "updated": 1795884339.9694319
       },
       "item_incense_burner": {
         "id": "item_incense_burner",
@@ -12581,12 +12607,10 @@
             "container"
           ],
           "uses": -1,
-          "weight": 2,
-          "x": 4986.6,
-          "y": 6059.2
+          "weight": 2
         },
         "created": 1784318436.3212945,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9694319
       },
       "item_iron_key": {
         "id": "item_iron_key",
@@ -12629,12 +12653,10 @@
             }
           ],
           "uses": -1,
-          "weight": 0.5,
-          "x": 2643.9,
-          "y": 1900.7
+          "weight": 0.5
         },
         "created": 1784318436.3192942,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9694319
       },
       "item_jar_of_honey": {
         "id": "item_jar_of_honey",
@@ -12686,12 +12708,10 @@
             }
           ],
           "uses": 1,
-          "weight": 0.6,
-          "x": 2960.1,
-          "y": 1141.8
+          "weight": 0.6
         },
         "created": 1784318436.3202963,
-        "updated": 1792625694.3331773
+        "updated": 1795884339.9694319
       },
       "item_jerky": {
         "id": "item_jerky",
@@ -12754,7 +12774,7 @@
           "weight": 0.1
         },
         "created": 1784318436.3202963,
-        "updated": 1792625694.3331773
+        "updated": 1795884339.9694319
       },
       "item_jewelry_box": {
         "id": "item_jewelry_box",
@@ -12797,12 +12817,10 @@
             }
           ],
           "uses": -1,
-          "weight": 1,
-          "x": 4296.5,
-          "y": 778.9
+          "weight": 1
         },
         "created": 1784318436.3222942,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9694319
       },
       "item_journal": {
         "id": "item_journal",
@@ -12826,12 +12844,10 @@
             "clue"
           ],
           "uses": -1,
-          "weight": 0.4,
-          "x": 3186.5,
-          "y": 1867.4
+          "weight": 0.4
         },
         "created": 1784318436.3192942,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9694319
       },
       "item_kettle": {
         "id": "item_kettle",
@@ -12856,12 +12872,10 @@
             "sound_source"
           ],
           "uses": -1,
-          "weight": 1,
-          "x": 1836.3,
-          "y": 1184.3
+          "weight": 1
         },
         "created": 1784318436.3202963,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9694319
       },
       "item_key_fragment": {
         "id": "item_key_fragment",
@@ -12883,12 +12897,10 @@
             "broken"
           ],
           "uses": -1,
-          "weight": 0.05,
-          "x": 1144.1,
-          "y": 2374.4
+          "weight": 0.05
         },
         "created": 1784318436.3202963,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9694319
       },
       "item_key_fragment_2": {
         "id": "item_key_fragment_2",
@@ -12928,12 +12940,10 @@
             }
           ],
           "uses": -1,
-          "weight": 0.05,
-          "x": 1086.3,
-          "y": 2420.9
+          "weight": 0.05
         },
         "created": 1784318436.3202963,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9694319
       },
       "item_knife": {
         "id": "item_knife",
@@ -12958,12 +12968,10 @@
             "tool"
           ],
           "uses": -1,
-          "weight": 1.2,
-          "x": 1855.1,
-          "y": 1258.8
+          "weight": 1.2
         },
         "created": 1784318436.3202963,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9694319
       },
       "item_lantern": {
         "id": "item_lantern",
@@ -12986,12 +12994,10 @@
             "container"
           ],
           "uses": -1,
-          "weight": 0.5,
-          "x": 5063.3,
-          "y": 4171.9
+          "weight": 0.5
         },
         "created": 1784318436.3212945,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9694319
       },
       "item_letter_opener": {
         "id": "item_letter_opener",
@@ -13016,12 +13022,10 @@
             "artifact"
           ],
           "uses": -1,
-          "weight": 0.3,
-          "x": 2575.5,
-          "y": 1923.8
+          "weight": 0.3
         },
         "created": 1784318436.3192942,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9694319
       },
       "item_letter_servant": {
         "id": "item_letter_servant",
@@ -13045,12 +13049,10 @@
             "clue"
           ],
           "uses": -1,
-          "weight": 0.02,
-          "x": 5939.7,
-          "y": 2812.2
+          "weight": 0.02
         },
         "created": 1784318436.3252974,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9694319
       },
       "item_lighter": {
         "id": "item_lighter",
@@ -13076,7 +13078,7 @@
           "weight": 0.05
         },
         "created": 1784318704.8783033,
-        "updated": 1785441251.513199
+        "updated": 1795884339.9694319
       },
       "item_lip_gloss": {
         "id": "item_lip_gloss",
@@ -13098,7 +13100,7 @@
           "weight": 0.02
         },
         "created": 1784318704.8783033,
-        "updated": 1784318704.8783033
+        "updated": 1795884339.9694319
       },
       "item_locker": {
         "id": "item_locker",
@@ -13118,12 +13120,10 @@
             "container"
           ],
           "uses": -1,
-          "weight": 10,
-          "x": 5891.9,
-          "y": 2853.8
+          "weight": 10
         },
         "created": 1784318436.3252974,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9694319
       },
       "item_locket": {
         "id": "item_locket",
@@ -13146,12 +13146,10 @@
             "portrait"
           ],
           "uses": -1,
-          "weight": 0.05,
-          "x": 2900.3,
-          "y": 1072
+          "weight": 0.05
         },
         "created": 1784318436.3202963,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9694319
       },
       "item_love_letters": {
         "id": "item_love_letters",
@@ -13175,12 +13173,10 @@
             "clue"
           ],
           "uses": -1,
-          "weight": 0.2,
-          "x": 2548.5,
-          "y": 1860.3
+          "weight": 0.2
         },
         "created": 1784318436.3192942,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9694319
       },
       "item_lullaby_box": {
         "id": "item_lullaby_box",
@@ -13244,12 +13240,10 @@
             }
           ],
           "uses": -1,
-          "weight": 0.4,
-          "x": 6232.4,
-          "y": 1582.8
+          "weight": 0.4
         },
         "created": 1784318436.3242953,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9694319
       },
       "item_margaret_letters": {
         "id": "item_margaret_letters",
@@ -13273,12 +13267,10 @@
             "clue"
           ],
           "uses": -1,
-          "weight": 0.1,
-          "x": 5827.3,
-          "y": 2880.9
+          "weight": 0.1
         },
         "created": 1784318436.3252974,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9694319
       },
       "item_matches": {
         "id": "item_matches",
@@ -13485,12 +13477,10 @@
             }
           ],
           "uses": 8,
-          "weight": 0.1,
-          "x": 1846.7,
-          "y": 2328
+          "weight": 0.1
         },
         "created": 1784318436.318297,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9694319
       },
       "item_matches_cellar": {
         "id": "item_matches_cellar",
@@ -13520,12 +13510,10 @@
             "survival"
           ],
           "uses": 12,
-          "weight": 0.1,
-          "x": 5000.7,
-          "y": 4148.1
+          "weight": 0.1
         },
         "created": 1784318436.3212945,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9694319
       },
       "item_meat_hooks": {
         "id": "item_meat_hooks",
@@ -13546,12 +13534,10 @@
             "metal"
           ],
           "uses": -1,
-          "weight": 30,
-          "x": 6082.2,
-          "y": 4582.7
+          "weight": 30
         },
         "created": 1784318436.326298,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9694319
       },
       "item_medicine_cabinet": {
         "id": "item_medicine_cabinet",
@@ -13572,12 +13558,10 @@
             "mirror"
           ],
           "uses": -1,
-          "weight": 5,
-          "x": 6372.8,
-          "y": 924.7
+          "weight": 5
         },
         "created": 1784318436.3242953,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9694319
       },
       "item_mirror_bath": {
         "id": "item_mirror_bath",
@@ -13616,12 +13600,10 @@
             }
           ],
           "uses": -1,
-          "weight": 10,
-          "x": 6427.6,
-          "y": 967.4
+          "weight": 10
         },
         "created": 1784318436.3242953,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9694319
       },
       "item_mismatched socks": {
         "id": "item_mismatched socks",
@@ -13669,7 +13651,7 @@
           "weight": 0.05
         },
         "created": 1785495588.3198142,
-        "updated": 1785495588.3198154
+        "updated": 1795884339.9694319
       },
       "item_moldy_sandwich": {
         "id": "item_moldy_sandwich",
@@ -13690,12 +13672,10 @@
             ]
           },
           "uses": -1,
-          "weight": 0.2,
-          "x": 5372.5,
-          "y": 1511
+          "weight": 0.2
         },
         "created": 1784318436.3222942,
-        "updated": 1792625715.5509021
+        "updated": 1795884339.9694319
       },
       "item_mouse_nest": {
         "id": "item_mouse_nest",
@@ -13733,12 +13713,10 @@
             }
           ],
           "uses": -1,
-          "weight": 0.1,
-          "x": 2842.8,
-          "y": 1116.1
+          "weight": 0.1
         },
         "created": 1784318436.3202963,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9694319
       },
       "item_multitool": {
         "id": "item_multitool",
@@ -13763,7 +13741,7 @@
           "weight": 0.4
         },
         "created": 1784318736.2975852,
-        "updated": 1784318736.2975852
+        "updated": 1795884339.9704304
       },
       "item_music_box": {
         "id": "item_music_box",
@@ -13823,12 +13801,10 @@
             }
           ],
           "uses": -1,
-          "weight": 0.3,
-          "x": 5629.8,
-          "y": 926.3
+          "weight": 0.3
         },
         "created": 1784318436.3232946,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9704304
       },
       "item_nightstand": {
         "id": "item_nightstand",
@@ -13848,12 +13824,10 @@
             "container"
           ],
           "uses": -1,
-          "weight": 5,
-          "x": 4877.4,
-          "y": 783.7
+          "weight": 5
         },
         "created": 1784318436.3232946,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9704304
       },
       "item_notebook": {
         "id": "item_notebook",
@@ -13876,7 +13850,7 @@
           "weight": 0.3
         },
         "created": 1784318436.3202963,
-        "updated": 1784318436.3202963
+        "updated": 1795884339.9704304
       },
       "item_oak_tree": {
         "id": "item_oak_tree",
@@ -13897,12 +13871,10 @@
             "wooden"
           ],
           "uses": -1,
-          "weight": 0,
-          "x": 1264.9,
-          "y": 4150.8
+          "weight": 0
         },
         "created": 1784318436.3212945,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9704304
       },
       "item_oil_can": {
         "id": "item_oil_can",
@@ -13929,12 +13901,10 @@
             "flammable"
           ],
           "uses": 1,
-          "weight": 0.8,
-          "x": 4967.4,
-          "y": 4204.7
+          "weight": 0.8
         },
         "created": 1784318436.3212945,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9704304
       },
       "item_oil_lamp": {
         "id": "item_oil_lamp",
@@ -13968,12 +13938,10 @@
             "container"
           ],
           "uses": 20,
-          "weight": 0.8,
-          "x": 1796.1,
-          "y": 1306.9
+          "weight": 0.8
         },
         "created": 1784318436.3202963,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9704304
       },
       "item_old_newspaper": {
         "id": "item_old_newspaper",
@@ -13996,12 +13964,10 @@
             "clue"
           ],
           "uses": -1,
-          "weight": 0.1,
-          "x": 4892.4,
-          "y": 4173.4
+          "weight": 0.1
         },
         "created": 1784318436.3212945,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9704304
       },
       "item_old_photo_album": {
         "id": "item_old_photo_album",
@@ -14024,12 +13990,10 @@
             "paper"
           ],
           "uses": -1,
-          "weight": 1.2,
-          "x": 4524.8,
-          "y": 3093.1
+          "weight": 1.2
         },
         "created": 1784318436.3252974,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9704304
       },
       "item_other_graves": {
         "id": "item_other_graves",
@@ -14051,12 +14015,10 @@
             "occult"
           ],
           "uses": -1,
-          "weight": 0,
-          "x": 2686.7,
-          "y": 3862
+          "weight": 0
         },
         "created": 1784318436.3212945,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9704304
       },
       "item_oversized arctic monkeys tee": {
         "id": "item_oversized arctic monkeys tee",
@@ -14117,7 +14079,7 @@
           "weight": 0.25
         },
         "created": 1785495845.8187213,
-        "updated": 1785495845.8187222
+        "updated": 1795884339.9704304
       },
       "item_painting_attic": {
         "id": "item_painting_attic",
@@ -14138,12 +14100,10 @@
             "clue"
           ],
           "uses": -1,
-          "weight": 5,
-          "x": 4468,
-          "y": 3124
+          "weight": 5
         },
         "created": 1784318436.3252974,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9704304
       },
       "item_pedestal": {
         "id": "item_pedestal",
@@ -14163,12 +14123,10 @@
             "ritual"
           ],
           "uses": -1,
-          "weight": 100,
-          "x": 3163.1,
-          "y": 1714.1
+          "weight": 100
         },
         "created": 1784318436.3192942,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9704304
       },
       "item_pencil": {
         "id": "item_pencil",
@@ -14186,7 +14144,7 @@
           "weight": 0.05
         },
         "created": 1784318736.2985065,
-        "updated": 1784318736.2985065
+        "updated": 1795884339.9704304
       },
       "item_phone": {
         "id": "item_phone",
@@ -14215,7 +14173,7 @@
           "weight": 0.2
         },
         "created": 1784318704.8773031,
-        "updated": 1785449497.6727116
+        "updated": 1795884339.9704304
       },
       "item_pickled_vegetables": {
         "id": "item_pickled_vegetables",
@@ -14269,12 +14227,10 @@
             }
           ],
           "uses": 2,
-          "weight": 0.8,
-          "x": 1764.2,
-          "y": 1243.6
+          "weight": 0.8
         },
         "created": 1784318436.3202963,
-        "updated": 1792625694.3331773
+        "updated": 1795884339.9704304
       },
       "item_pink star twintail band": {
         "id": "item_pink star twintail band",
@@ -14323,7 +14279,7 @@
           "weight": 0.01
         },
         "created": 1785487184.2685804,
-        "updated": 1785487392.8852355
+        "updated": 1795884339.9704304
       },
       "item_plant": {
         "id": "item_plant",
@@ -14361,12 +14317,10 @@
             }
           ],
           "uses": -1,
-          "weight": 2,
-          "x": 1019.9,
-          "y": 2400.4
+          "weight": 2
         },
         "created": 1784318436.3202963,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9704304
       },
       "item_pocket_watch": {
         "id": "item_pocket_watch",
@@ -14411,12 +14365,10 @@
             }
           ],
           "uses": -1,
-          "weight": 0.2,
-          "x": 4792.6,
-          "y": 747.7
+          "weight": 0.2
         },
         "created": 1784318436.3232946,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9704304
       },
       "item_porch": {
         "id": "item_porch",
@@ -14478,12 +14430,10 @@
             }
           ],
           "uses": -1,
-          "weight": 50,
-          "x": 2424,
-          "y": 1775.5
+          "weight": 50
         },
         "created": 1784318436.3192942,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9704304
       },
       "item_portrait_f665a200": {
         "id": "item_portrait_f665a200",
@@ -14522,12 +14472,10 @@
             }
           ],
           "uses": -1,
-          "weight": 50,
-          "x": 1085.4,
-          "y": 1656.4
+          "weight": 50
         },
         "created": 1784318436.3192942,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9704304
       },
       "item_portrait_hall": {
         "id": "item_portrait_hall",
@@ -14566,12 +14514,10 @@
             }
           ],
           "uses": -1,
-          "weight": 20,
-          "x": 5295.9,
-          "y": 1520.6
+          "weight": 20
         },
         "created": 1784318436.3222942,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9704304
       },
       "item_professor_s_note_fqem": {
         "id": "item_professor_s_note_fqem",
@@ -14652,7 +14598,7 @@
           "weight": 0.15
         },
         "created": 1784318723.3983161,
-        "updated": 1792625715.5509021
+        "updated": 1795884339.9704304
       },
       "item_railing": {
         "id": "item_railing",
@@ -14690,12 +14636,10 @@
             }
           ],
           "uses": -1,
-          "weight": 200,
-          "x": 4373.5,
-          "y": 86
+          "weight": 200
         },
         "created": 1784318436.3232946,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9704304
       },
       "item_rain_barrel": {
         "id": "item_rain_barrel",
@@ -14717,12 +14661,10 @@
             "supplies"
           ],
           "uses": -1,
-          "weight": 50,
-          "x": 970.8,
-          "y": 2351.9
+          "weight": 50
         },
         "created": 1784318436.3202963,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9704304
       },
       "item_remains": {
         "id": "item_remains",
@@ -14762,12 +14704,10 @@
             }
           ],
           "uses": -1,
-          "weight": 1,
-          "x": 6056.5,
-          "y": 4520.1
+          "weight": 1
         },
         "created": 1784318436.326298,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9704304
       },
       "item_ritual_book": {
         "id": "item_ritual_book",
@@ -14791,12 +14731,10 @@
             "magic"
           ],
           "uses": -1,
-          "weight": 1.2,
-          "x": 4098.8,
-          "y": 4860.3
+          "weight": 1.2
         },
         "created": 1784318436.3222942,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9704304
       },
       "item_rocking_chair": {
         "id": "item_rocking_chair",
@@ -14816,12 +14754,10 @@
             "child"
           ],
           "uses": -1,
-          "weight": 5,
-          "x": 5022.4,
-          "y": 4939.8
+          "weight": 5
         },
         "created": 1784318436.3222942,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9704304
       },
       "item_rocking_horse": {
         "id": "item_rocking_horse",
@@ -14859,12 +14795,10 @@
             }
           ],
           "uses": -1,
-          "weight": 10,
-          "x": 6194.1,
-          "y": 1646
+          "weight": 10
         },
         "created": 1784318436.3242953,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9704304
       },
       "item_root": {
         "id": "item_root",
@@ -14902,12 +14836,10 @@
             }
           ],
           "uses": -1,
-          "weight": 0,
-          "x": 4860.5,
-          "y": 4099
+          "weight": 0
         },
         "created": 1784318436.3212945,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9704304
       },
       "item_rubber_band": {
         "id": "item_rubber_band",
@@ -14952,7 +14884,7 @@
           "weight": 0.05
         },
         "created": 1784318736.2975852,
-        "updated": 1784318736.2975852
+        "updated": 1795884339.9704304
       },
       "item_rug": {
         "id": "item_rug",
@@ -14993,12 +14925,10 @@
             }
           ],
           "uses": -1,
-          "weight": 10,
-          "x": 1744.8,
-          "y": 2422.2
+          "weight": 10
         },
         "created": 1784318436.318297,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9704304
       },
       "item_running shoes": {
         "id": "item_running shoes",
@@ -15046,7 +14976,7 @@
           "weight": 0.7
         },
         "created": 1785448356.6038487,
-        "updated": 1785448356.603849
+        "updated": 1795884339.9704304
       },
       "item_sarcophagus": {
         "id": "item_sarcophagus",
@@ -15085,12 +15015,10 @@
             }
           ],
           "uses": -1,
-          "weight": 500,
-          "x": 4916.3,
-          "y": 6061.6
+          "weight": 500
         },
         "created": 1784318436.3212945,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9704304
       },
       "item_secret_drawer": {
         "id": "item_secret_drawer",
@@ -15130,12 +15058,10 @@
             }
           ],
           "uses": -1,
-          "weight": 0,
-          "x": 5811,
-          "y": 2814.1
+          "weight": 0
         },
         "created": 1784318436.3252974,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9704304
       },
       "item_shelves": {
         "id": "item_shelves",
@@ -15154,12 +15080,10 @@
             "wooden"
           ],
           "uses": -1,
-          "weight": 0,
-          "x": 4951.4,
-          "y": 4962.9
+          "weight": 0
         },
         "created": 1784318436.3222942,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9704304
       },
       "item_shovel": {
         "id": "item_shovel",
@@ -15182,12 +15106,10 @@
             "survival"
           ],
           "uses": -1,
-          "weight": 3,
-          "x": 1231,
-          "y": 4094.8
+          "weight": 3
         },
         "created": 1784318436.3212945,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9704304
       },
       "item_sideboard": {
         "id": "item_sideboard",
@@ -15207,12 +15129,10 @@
             "container"
           ],
           "uses": -1,
-          "weight": 30,
-          "x": 1034.6,
-          "y": 1707.4
+          "weight": 30
         },
         "created": 1784318436.3192942,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9704304
       },
       "item_silver_candle": {
         "id": "item_silver_candle",
@@ -15243,12 +15163,10 @@
             "silver"
           ],
           "uses": 15,
-          "weight": 0.8,
-          "x": 973.8,
-          "y": 1672.4
+          "weight": 0.8
         },
         "created": 1784318436.3192942,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9704304
       },
       "item_silver_crucifix": {
         "id": "item_silver_crucifix",
@@ -15271,12 +15189,10 @@
             "silver"
           ],
           "uses": -1,
-          "weight": 0.2,
-          "x": 1164.6,
-          "y": 4113.7
+          "weight": 0.2
         },
         "created": 1784318436.3212945,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9704304
       },
       "item_silver_key": {
         "id": "item_silver_key",
@@ -15302,12 +15218,10 @@
             "silver"
           ],
           "uses": -1,
-          "weight": 0.05,
-          "x": 4262.3,
-          "y": 852.3
+          "weight": 0.05
         },
         "created": 1784318436.3222942,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9704304
       },
       "item_silver_ring": {
         "id": "item_silver_ring",
@@ -15331,12 +15245,10 @@
             "occult"
           ],
           "uses": -1,
-          "weight": 0.05,
-          "x": 4856.4,
-          "y": 6021.8
+          "weight": 0.05
         },
         "created": 1784318436.3212945,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9704304
       },
       "item_sink": {
         "id": "item_sink",
@@ -15357,12 +15269,10 @@
             "furniture"
           ],
           "uses": -1,
-          "weight": 50,
-          "x": 1731.3,
-          "y": 1188.5
+          "weight": 50
         },
         "created": 1784318436.3202963,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9704304
       },
       "item_sink_bath": {
         "id": "item_sink_bath",
@@ -15383,12 +15293,10 @@
             "furniture"
           ],
           "uses": -1,
-          "weight": 40,
-          "x": 6448.7,
-          "y": 1039.6
+          "weight": 40
         },
         "created": 1784318436.3242953,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9704304
       },
       "item_small_key": {
         "id": "item_small_key",
@@ -15413,12 +15321,10 @@
             "metal"
           ],
           "uses": -1,
-          "weight": 0.05,
-          "x": 4404.5,
-          "y": 3101.8
+          "weight": 0.05
         },
         "created": 1784318436.3252974,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9704304
       },
       "item_sneakers": {
         "id": "item_sneakers",
@@ -15468,7 +15374,7 @@
           "weight": 1
         },
         "created": 1784318731.8000588,
-        "updated": 1785495904.769404
+        "updated": 1795884339.9704304
       },
       "item_soap": {
         "id": "item_soap",
@@ -15489,12 +15395,10 @@
             "medical"
           ],
           "uses": -1,
-          "weight": 0.1,
-          "x": 6393.5,
-          "y": 1100.3
+          "weight": 0.1
         },
         "created": 1784318436.3242953,
-        "updated": 1791069439.429711
+        "updated": 1795884339.9704304
       },
       "item_spice_rack": {
         "id": "item_spice_rack",
@@ -15515,12 +15419,10 @@
             ]
           },
           "uses": -1,
-          "weight": 3,
-          "x": 2788.2,
-          "y": 1070.1
+          "weight": 3
         },
         "created": 1784318436.3202963,
-        "updated": 1792625715.5509021
+        "updated": 1795884339.971431
       },
       "item_sports bra": {
         "id": "item_sports bra",
@@ -15568,7 +15470,7 @@
           "weight": 0.15
         },
         "created": 1785486924.5086312,
-        "updated": 1785486924.5086324
+        "updated": 1795884339.971431
       },
       "item_stained work shirt": {
         "id": "item_stained work shirt",
@@ -15705,7 +15607,7 @@
           "weight": 0.4
         },
         "created": 1785495919.8672717,
-        "updated": 1788812092.769483
+        "updated": 1795884339.971431
       },
       "item_stale_crackers": {
         "id": "item_stale_crackers",
@@ -15756,12 +15658,10 @@
             }
           ],
           "uses": 1,
-          "weight": 0.15,
-          "x": 5821.8,
-          "y": 2717
+          "weight": 0.15
         },
         "created": 1784318436.3252974,
-        "updated": 1792625694.3331773
+        "updated": 1795884339.971431
       },
       "item_statue": {
         "id": "item_statue",
@@ -15781,12 +15681,10 @@
             "art"
           ],
           "uses": -1,
-          "weight": 30,
-          "x": 1140.2,
-          "y": 4042
+          "weight": 30
         },
         "created": 1784318436.3212945,
-        "updated": 1791069439.429711
+        "updated": 1795884339.971431
       },
       "item_stove": {
         "id": "item_stove",
@@ -15826,12 +15724,10 @@
             }
           ],
           "uses": -1,
-          "weight": 80,
-          "x": 1776.1,
-          "y": 1131.7
+          "weight": 80
         },
         "created": 1784318436.3202963,
-        "updated": 1791069439.429711
+        "updated": 1795884339.971431
       },
       "item_strange_compass": {
         "id": "item_strange_compass",
@@ -15872,12 +15768,10 @@
             }
           ],
           "uses": -1,
-          "weight": 0.2,
-          "x": 2521.3,
-          "y": 1795.7
+          "weight": 0.2
         },
         "created": 1784318436.3192942,
-        "updated": 1791069439.429711
+        "updated": 1795884339.971431
       },
       "item_stuffed_rabbit": {
         "id": "item_stuffed_rabbit",
@@ -15941,12 +15835,10 @@
             }
           ],
           "uses": -1,
-          "weight": 0.2,
-          "x": 5575.2,
-          "y": 864.4
+          "weight": 0.2
         },
         "created": 1784318436.3232946,
-        "updated": 1791069439.429711
+        "updated": 1795884339.971431
       },
       "item_syringe necklace": {
         "id": "item_syringe necklace",
@@ -16084,7 +15976,7 @@
           "weight": 0.03
         },
         "created": 1785487150.7707586,
-        "updated": 1788811664.1621017
+        "updated": 1795884339.971431
       },
       "item_table": {
         "id": "item_table",
@@ -16121,12 +16013,10 @@
             }
           ],
           "uses": -1,
-          "weight": 80,
-          "x": 980.2,
-          "y": 1607.8
+          "weight": 80
         },
         "created": 1784318436.3192942,
-        "updated": 1791069439.429711
+        "updated": 1795884339.971431
       },
       "item_table_8625c82c": {
         "id": "item_table_8625c82c",
@@ -16145,12 +16035,10 @@
             "wooden"
           ],
           "uses": -1,
-          "weight": 15,
-          "x": 959.3,
-          "y": 2272.9
+          "weight": 15
         },
         "created": 1784318436.3202963,
-        "updated": 1791069439.429711
+        "updated": 1795884339.971431
       },
       "item_tainted_wine": {
         "id": "item_tainted_wine",
@@ -16202,12 +16090,10 @@
             }
           ],
           "uses": 1,
-          "weight": 1,
-          "x": 2589.6,
-          "y": 1755.5
+          "weight": 1
         },
         "created": 1784318436.3192942,
-        "updated": 1791069439.429711
+        "updated": 1795884339.971431
       },
       "item_teacup": {
         "id": "item_teacup",
@@ -16228,12 +16114,10 @@
             "container"
           ],
           "uses": -1,
-          "weight": 0.3,
-          "x": 2536.5,
-          "y": 1700.1
+          "weight": 0.3
         },
         "created": 1784318436.3192942,
-        "updated": 1791069439.429711
+        "updated": 1795884339.971431
       },
       "item_thermos": {
         "id": "item_thermos",
@@ -16262,12 +16146,10 @@
             "supplies"
           ],
           "uses": 2,
-          "weight": 0.8,
-          "x": 1155.9,
-          "y": 3971.5
+          "weight": 0.8
         },
         "created": 1784318436.3212945,
-        "updated": 1791069439.429711
+        "updated": 1795884339.971431
       },
       "item_tiny_key": {
         "id": "item_tiny_key",
@@ -16309,7 +16191,7 @@
           "weight": 0.02
         },
         "created": 1784318436.318297,
-        "updated": 1784318436.318297
+        "updated": 1795884339.971431
       },
       "item_torn black thigh-high stocking": {
         "id": "item_torn black thigh-high stocking",
@@ -16358,7 +16240,7 @@
           "weight": 0.1
         },
         "created": 1785487252.3293962,
-        "updated": 1785487252.3293965
+        "updated": 1795884339.971431
       },
       "item_towel": {
         "id": "item_towel",
@@ -16377,12 +16259,10 @@
             "supplies"
           ],
           "uses": -1,
-          "weight": 0.3,
-          "x": 6370.8,
-          "y": 1034.2
+          "weight": 0.3
         },
         "created": 1784318436.3242953,
-        "updated": 1791069439.429711
+        "updated": 1795884339.971431
       },
       "item_toy_box": {
         "id": "item_toy_box",
@@ -16421,12 +16301,10 @@
             }
           ],
           "uses": -1,
-          "weight": 8,
-          "x": 5522.2,
-          "y": 814.4
+          "weight": 8
         },
         "created": 1784318436.3232946,
-        "updated": 1791069439.429711
+        "updated": 1795884339.971431
       },
       "item_toy_soldiers": {
         "id": "item_toy_soldiers",
@@ -16448,12 +16326,10 @@
             "child"
           ],
           "uses": -1,
-          "weight": 0.8,
-          "x": 6190.6,
-          "y": 1491.2
+          "weight": 0.8
         },
         "created": 1784318436.3242953,
-        "updated": 1791069439.429711
+        "updated": 1795884339.971431
       },
       "item_trunk": {
         "id": "item_trunk",
@@ -16491,12 +16367,10 @@
             }
           ],
           "uses": -1,
-          "weight": 20,
-          "x": 4362.8,
-          "y": 3043.1
+          "weight": 20
         },
         "created": 1784318436.3252974,
-        "updated": 1791069439.429711
+        "updated": 1795884339.971431
       },
       "item_tub": {
         "id": "item_tub",
@@ -16534,12 +16408,10 @@
             }
           ],
           "uses": -1,
-          "weight": 80,
-          "x": 6311.2,
-          "y": 1003.4
+          "weight": 80
         },
         "created": 1784318436.3242953,
-        "updated": 1791069439.429711
+        "updated": 1795884339.971431
       },
       "item_unlabeled_vial": {
         "id": "item_unlabeled_vial",
@@ -16597,12 +16469,10 @@
             }
           ],
           "uses": 3,
-          "weight": 0.1,
-          "x": 6300.7,
-          "y": 932.3
+          "weight": 0.1
         },
         "created": 1784318436.3242953,
-        "updated": 1791069439.429711
+        "updated": 1795884339.971431
       },
       "item_upside-down cross hair pin": {
         "id": "item_upside-down cross hair pin",
@@ -16740,7 +16610,7 @@
           "weight": 0.01
         },
         "created": 1785487161.203332,
-        "updated": 1788811632.9198434
+        "updated": 1795884339.971431
       },
       "item_vanity": {
         "id": "item_vanity",
@@ -16779,12 +16649,10 @@
             }
           ],
           "uses": -1,
-          "weight": 20,
-          "x": 4125.2,
-          "y": 833
+          "weight": 20
         },
         "created": 1784318436.3222942,
-        "updated": 1791069439.429711
+        "updated": 1795884339.971431
       },
       "item_vase": {
         "id": "item_vase",
@@ -16818,12 +16686,10 @@
             }
           ],
           "uses": -1,
-          "weight": 3,
-          "x": 1712,
-          "y": 2296
+          "weight": 3
         },
         "created": 1784318436.318297,
-        "updated": 1791069439.429711
+        "updated": 1795884339.971431
       },
       "item_wall_carvings": {
         "id": "item_wall_carvings",
@@ -16844,12 +16710,10 @@
             "ritual"
           ],
           "uses": -1,
-          "weight": 0,
-          "x": 4879.9,
-          "y": 5956.7
+          "weight": 0
         },
         "created": 1784318436.3212945,
-        "updated": 1791069439.429711
+        "updated": 1795884339.971431
       },
       "item_wardrobe_attic": {
         "id": "item_wardrobe_attic",
@@ -16869,12 +16733,10 @@
             "container"
           ],
           "uses": -1,
-          "weight": 30,
-          "x": 4383.4,
-          "y": 2957.6
+          "weight": 30
         },
         "created": 1784318436.3252974,
-        "updated": 1791069439.4307106
+        "updated": 1795884339.971431
       },
       "item_wardrobe_g1": {
         "id": "item_wardrobe_g1",
@@ -16894,12 +16756,10 @@
             "container"
           ],
           "uses": -1,
-          "weight": 25,
-          "x": 4798.5,
-          "y": 679.2
+          "weight": 25
         },
         "created": 1784318436.3232946,
-        "updated": 1791069439.4307106
+        "updated": 1795884339.971431
       },
       "item_wardrobe_master": {
         "id": "item_wardrobe_master",
@@ -16919,12 +16779,10 @@
             "container"
           ],
           "uses": -1,
-          "weight": 60,
-          "x": 4110.7,
-          "y": 760.7
+          "weight": 60
         },
         "created": 1784318436.3222942,
-        "updated": 1791069439.4307106
+        "updated": 1795884339.971431
       },
       "item_water_bottle": {
         "id": "item_water_bottle",
@@ -16968,7 +16826,7 @@
           "weight": 0.5
         },
         "created": 1784318723.3983161,
-        "updated": 1784318723.3983161
+        "updated": 1795884339.971431
       },
       "item_water_carboy": {
         "id": "item_water_carboy",
@@ -16998,12 +16856,10 @@
             "supplies"
           ],
           "uses": 5,
-          "weight": 5,
-          "x": 4050.7,
-          "y": 4816.2
+          "weight": 5
         },
         "created": 1784318436.3222942,
-        "updated": 1791069439.4307106
+        "updated": 1795884339.971431
       },
       "item_water_glass": {
         "id": "item_water_glass",
@@ -17031,12 +16887,10 @@
             "supplies"
           ],
           "uses": 1,
-          "weight": 0.3,
-          "x": 4113.7,
-          "y": 690.1
+          "weight": 0.3
         },
         "created": 1784318436.3222942,
-        "updated": 1791069439.4307106
+        "updated": 1795884339.971431
       },
       "item_water_jug": {
         "id": "item_water_jug",
@@ -17066,12 +16920,10 @@
             "supplies"
           ],
           "uses": 3,
-          "weight": 2,
-          "x": 2815.2,
-          "y": 1005.6
+          "weight": 2
         },
         "created": 1784318436.3202963,
-        "updated": 1791069439.4307106
+        "updated": 1795884339.971431
       },
       "item_water_pitcher": {
         "id": "item_water_pitcher",
@@ -17184,12 +17036,10 @@
             }
           ],
           "uses": 4,
-          "weight": 1.5,
-          "x": 2616.8,
-          "y": 1672.4
+          "weight": 1.5
         },
         "created": 1784318436.3192942,
-        "updated": 1791069439.4307106
+        "updated": 1795884339.971431
       },
       "item_watering_can": {
         "id": "item_watering_can",
@@ -17231,12 +17081,10 @@
             }
           ],
           "uses": -1,
-          "weight": 1.5,
-          "x": 1015.9,
-          "y": 2213.5
+          "weight": 1.5
         },
         "created": 1784318436.3202963,
-        "updated": 1791069439.4307106
+        "updated": 1795884339.971431
       },
       "item_white_feather": {
         "id": "item_white_feather",
@@ -17259,12 +17107,10 @@
             "evidence"
           ],
           "uses": -1,
-          "weight": 0.01,
-          "x": 5264.3,
-          "y": 1384.3
+          "weight": 0.01
         },
         "created": 1784318436.3222942,
-        "updated": 1791069439.4307106
+        "updated": 1795884339.9724302
       },
       "item_wilting_lilies": {
         "id": "item_wilting_lilies",
@@ -17303,12 +17149,10 @@
             }
           ],
           "uses": -1,
-          "weight": 0.3,
-          "x": 2657.2,
-          "y": 3801.4
+          "weight": 0.3
         },
         "created": 1784318436.3212945,
-        "updated": 1791069439.4307106
+        "updated": 1795884339.9724302
       },
       "item_wine": {
         "id": "item_wine",
@@ -17337,12 +17181,10 @@
             "consumable"
           ],
           "uses": 1,
-          "weight": 1.5,
-          "x": 998.3,
-          "y": 1544
+          "weight": 1.5
         },
         "created": 1784318436.3192942,
-        "updated": 1791069439.4307106
+        "updated": 1795884339.9724302
       },
       "item_wine_bottle": {
         "id": "item_wine_bottle",
@@ -17365,12 +17207,10 @@
             "consumable"
           ],
           "uses": -1,
-          "weight": 1.2,
-          "x": 3985.4,
-          "y": 4836.2
+          "weight": 1.2
         },
         "created": 1784318436.3222942,
-        "updated": 1791069439.4307106
+        "updated": 1795884339.9724302
       },
       "item_wine_case": {
         "id": "item_wine_case",
@@ -17391,12 +17231,10 @@
             "consumable"
           ],
           "uses": -1,
-          "weight": 8,
-          "x": 3981.8,
-          "y": 4764.7
+          "weight": 8
         },
         "created": 1784318436.3222942,
-        "updated": 1791069439.4307106
+        "updated": 1795884339.9724302
       },
       "item_wrench": {
         "id": "item_wrench",
@@ -17422,7 +17260,7 @@
           "weight": 1.5
         },
         "created": 1784318723.3983161,
-        "updated": 1785447734.2246294
+        "updated": 1795884339.9724302
       },
       "player_elena_vance": {
         "id": "player_elena_vance",
@@ -17529,8 +17367,6 @@
             "frail": true
           },
           "world_scope_id": "mansion",
-          "x": 180,
-          "y": 180,
           "persona": {
             "personality": {
               "interests": [
@@ -17553,7 +17389,7 @@
           }
         },
         "created": 1784318436.327297,
-        "updated": 1791069439.4307106
+        "updated": 1795884339.9724302
       },
       "player_ghost": {
         "id": "player_ghost",
@@ -17565,8 +17401,6 @@
           "traits": {
             "frail": true
           },
-          "x": 5014.8,
-          "y": 4874,
           "persona": {
             "personality": {
               "interests": [
@@ -17589,7 +17423,7 @@
           }
         },
         "created": 1784318436.327297,
-        "updated": 1791069439.4307106
+        "updated": 1795884339.9724302
       },
       "player_jake_halloway": {
         "id": "player_jake_halloway",
@@ -17697,8 +17531,6 @@
           ],
           "traits": {},
           "world_scope_id": "mansion",
-          "x": 140,
-          "y": 220,
           "persona": {
             "personality": {
               "interests": [
@@ -17717,7 +17549,7 @@
           }
         },
         "created": 1784318736.2975852,
-        "updated": 1791069439.4307106
+        "updated": 1795884339.9724302
       },
       "player_kayla_jenkins": {
         "id": "player_kayla_jenkins",
@@ -17856,8 +17688,6 @@
           ],
           "traits": {},
           "world_scope_id": "mansion",
-          "x": 140,
-          "y": 220,
           "persona": {
             "personality": {
               "interests": [
@@ -17878,7 +17708,7 @@
           }
         },
         "created": 1784318704.8773031,
-        "updated": 1792697383.3633206
+        "updated": 1795884339.9724302
       },
       "player_kyrie_johansen": {
         "id": "player_kyrie_johansen",
@@ -17987,8 +17817,6 @@
           ],
           "traits": {},
           "world_scope_id": "mansion",
-          "x": 140,
-          "y": 220,
           "persona": {
             "personality": {
               "interests": [
@@ -18009,7 +17837,7 @@
           }
         },
         "created": 1784318723.3977504,
-        "updated": 1792697383.3633206
+        "updated": 1795884339.9724302
       },
       "player_miki": {
         "id": "player_miki",
@@ -18318,12 +18146,10 @@
             "female"
           ],
           "traits": {},
-          "world_scope_id": "mansion",
-          "x": 180,
-          "y": 180
+          "world_scope_id": "mansion"
         },
         "created": 1784318436.327297,
-        "updated": 1791069528.7501776
+        "updated": 1795884339.9724302
       },
       "player_sammy_lopez": {
         "id": "player_sammy_lopez",
@@ -18432,8 +18258,6 @@
           ],
           "traits": {},
           "world_scope_id": "mansion",
-          "x": 140,
-          "y": 220,
           "persona": {
             "personality": {
               "interests": [
@@ -18454,7 +18278,7 @@
           }
         },
         "created": 1784318731.7990596,
-        "updated": 1792697383.3633206
+        "updated": 1795884339.9724302
       },
       "player_the_butcher": {
         "id": "player_the_butcher",
@@ -18567,8 +18391,6 @@
             "slasher": true
           },
           "world_scope_id": "mansion",
-          "x": 500,
-          "y": 420,
           "persona": {
             "personality": {
               "interests": [
@@ -18587,7 +18409,7 @@
           }
         },
         "created": 1784318436.327297,
-        "updated": 1791069439.4307106
+        "updated": 1795884339.9724302
       },
       "player_whiskers": {
         "id": "player_whiskers",
@@ -18601,8 +18423,6 @@
           ],
           "traits": {},
           "world_scope_id": "mansion",
-          "x": 420,
-          "y": 580,
           "persona": {
             "personality": {
               "interests": [
@@ -18619,7 +18439,7 @@
           }
         },
         "created": 1784318436.327297,
-        "updated": 1791069439.4307106
+        "updated": 1795884339.9724302
       },
       "player_zoe": {
         "id": "player_zoe",
@@ -18675,9 +18495,7 @@
             "way_missing_cardinal",
             "way_missing_pass_message",
             "way_missing_view_direction"
-          ],
-          "x": 5100,
-          "y": 2880
+          ]
         },
         "created": 1784318436.318297,
         "updated": 1791069439.4307106
@@ -18694,9 +18512,7 @@
             "time": 1
           },
           "current_state": "open",
-          "description": "a narrow staircase descending into darkness. cold air rises from below, carrying the faint smell of earth and something metallic - like old blood.",
-          "x": 4920,
-          "y": 4440
+          "description": "a narrow staircase descending into darkness. cold air rises from below, carrying the faint smell of earth and something metallic - like old blood."
         },
         "created": 1784318436.318297,
         "updated": 1791069439.4307106
@@ -18712,9 +18528,7 @@
             "time": 1
           },
           "current_state": "locked",
-          "description": "a heavy door with a rusted brass lock. the wood is warped with age and damp.",
-          "x": 4500,
-          "y": 4380
+          "description": "a heavy door with a rusted brass lock. the wood is warped with age and damp."
         },
         "created": 1784318436.318297,
         "updated": 1791069439.4307106
@@ -18730,9 +18544,7 @@
             "time": 1
           },
           "current_state": "open",
-          "description": "a glass-paneled door leading to the garden. the garden beyond looks overgrown but peaceful.",
-          "x": 1260,
-          "y": 3120
+          "description": "a glass-paneled door leading to the garden. the garden beyond looks overgrown but peaceful."
         },
         "created": 1784318436.318297,
         "updated": 1791069439.4307106
@@ -18748,9 +18560,7 @@
             "time": 1
           },
           "current_state": "hidden",
-          "description": "a hidden passage behind a sliding sarcophagus bearing the name 'augustus blackwood'. a hidden catch on the side slides it open.",
-          "x": 4920,
-          "y": 4980
+          "description": "a hidden passage behind a sliding sarcophagus bearing the name 'augustus blackwood'. a hidden catch on the side slides it open."
         },
         "created": 1784318436.318297,
         "updated": 1791069439.4307106
@@ -18766,9 +18576,7 @@
             "time": 1
           },
           "current_state": "open",
-          "description": "french doors leading to the conservatory, their glass panels fogged with condensation.",
-          "x": 1200,
-          "y": 1980
+          "description": "french doors leading to the conservatory, their glass panels fogged with condensation."
         },
         "created": 1784318436.317295,
         "updated": 1791069439.4307106
@@ -18784,9 +18592,7 @@
             "time": 1
           },
           "current_state": "open",
-          "description": "a door leading to the kitchen. a sliver of light glows from beneath it - impossible, since there's no electricity.",
-          "x": 1560,
-          "y": 1500
+          "description": "a door leading to the kitchen. a sliver of light glows from beneath it - impossible, since there's no electricity."
         },
         "created": 1784318436.317295,
         "updated": 1791069439.4307106
@@ -18802,9 +18608,7 @@
             "time": 1
           },
           "current_state": "open",
-          "description": "a door with a tarnished brass knob that feels cold to the touch.",
-          "x": 1560,
-          "y": 1980
+          "description": "a door with a tarnished brass knob that feels cold to the touch."
         },
         "created": 1784318436.317295,
         "updated": 1791069439.4307106
@@ -18838,9 +18642,7 @@
             "time": 1
           },
           "current_state": "open",
-          "description": "a grand staircase leading up into impenetrable darkness. the steps creak under the slightest weight.",
-          "x": 3600,
-          "y": 1860
+          "description": "a grand staircase leading up into impenetrable darkness. the steps creak under the slightest weight."
         },
         "created": 1784318436.317295,
         "updated": 1791069439.4307106
@@ -18856,9 +18658,7 @@
             "time": 1
           },
           "current_state": "open",
-          "description": "a heavy oak door with a brass handle tarnished to a sickly green.",
-          "x": 2280,
-          "y": 2040
+          "description": "a heavy oak door with a brass handle tarnished to a sickly green."
         },
         "created": 1784318436.317295,
         "updated": 1791069439.4307106
@@ -18874,9 +18674,7 @@
             "time": 1
           },
           "current_state": "open",
-          "description": "a rusty iron gate covered in climbing ivy. it creaks as it swings.",
-          "x": 2040,
-          "y": 3840
+          "description": "a rusty iron gate covered in climbing ivy. it creaks as it swings."
         },
         "created": 1784318436.318297,
         "updated": 1791069439.4307106
@@ -18892,9 +18690,7 @@
             "time": 1
           },
           "current_state": "open",
-          "description": "the heavy stone door of the mausoleum, slightly ajar. cold air seeps from the darkness within.",
-          "x": 3840,
-          "y": 4800
+          "description": "the heavy stone door of the mausoleum, slightly ajar. cold air seeps from the darkness within."
         },
         "created": 1784318436.318297,
         "updated": 1791069439.4307106
@@ -18911,9 +18707,7 @@
             "time": 1
           },
           "current_state": "closed",
-          "description": "a heavy wooden door leading down to the cellar. a cold draft seeps through the cracks, carrying a damp, earthy smell.",
-          "x": 3420,
-          "y": 2700
+          "description": "a heavy wooden door leading down to the cellar. a cold draft seeps through the cracks, carrying a damp, earthy smell."
         },
         "created": 1784318436.317295,
         "updated": 1791069439.4307106
@@ -18930,9 +18724,7 @@
             "time": 1
           },
           "current_state": "locked",
-          "description": "a stout wooden door leading to the garden. it's bolted top and bottom. the bolt is rusted but movable.",
-          "x": 68418.8,
-          "y": 53321.4
+          "description": "a stout wooden door leading to the garden. it's bolted top and bottom. the bolt is rusted but movable."
         },
         "created": 1784318436.318297,
         "updated": 1792687158.5827096
@@ -18948,9 +18740,7 @@
             "time": 1
           },
           "current_state": "open",
-          "description": "a narrow door to the pantry. cold air seeps from beneath it.",
-          "x": 2400,
-          "y": 1260
+          "description": "a narrow door to the pantry. cold air seeps from beneath it."
         },
         "created": 1784318436.317295,
         "updated": 1791069439.4307106
@@ -18966,9 +18756,7 @@
             "time": 1
           },
           "current_state": "hidden",
-          "description": "a bookcase that looks like it could slide aside. the books on this shelf are all titled 'arcane heraldry' - and they're all identical, which is suspicious.",
-          "x": 2880,
-          "y": 1800
+          "description": "a bookcase that looks like it could slide aside. the books on this shelf are all titled 'arcane heraldry' - and they're all identical, which is suspicious."
         },
         "created": 1784318436.317295,
         "updated": 1791069439.4307106
@@ -18984,9 +18772,7 @@
             "time": 1
           },
           "current_state": "closed",
-          "description": "french doors to a small balcony. moonlight filters through the dusty glass.",
-          "x": 4260,
-          "y": 540
+          "description": "french doors to a small balcony. moonlight filters through the dusty glass."
         },
         "created": 1784318436.318297,
         "updated": 1791069439.4307106
@@ -19002,9 +18788,7 @@
             "time": 1
           },
           "current_state": "hidden",
-          "description": "a narrow service passage that leads up behind the kitchen hearth. it was used by servants - now used by something else.",
-          "x": 3960,
-          "y": 2880
+          "description": "a narrow service passage that leads up behind the kitchen hearth. it was used by servants - now used by something else."
         },
         "created": 1784318436.318297,
         "updated": 1791069439.4307106
@@ -19021,9 +18805,7 @@
             "time": 1
           },
           "current_state": "open",
-          "description": "a narrow tunnel carved through the earth, sloping upward toward the cellar. the walls are slick with moisture.",
-          "x": 5460,
-          "y": 4260
+          "description": "a narrow tunnel carved through the earth, sloping upward toward the cellar. the walls are slick with moisture."
         },
         "created": 1784318436.318297,
         "updated": 1791069439.4307106
@@ -19039,9 +18821,7 @@
             "time": 1
           },
           "current_state": "hidden",
-          "description": "a hidden passage behind a false wall panel in the foyer. only the butcher knows it's here.",
-          "x": 3960,
-          "y": 3360
+          "description": "a hidden passage behind a false wall panel in the foyer. only the butcher knows it's here."
         },
         "created": 1784318436.318297,
         "updated": 1791069439.4307106
@@ -19058,9 +18838,7 @@
             "time": 1
           },
           "current_state": "open",
-          "description": "a pull-down ladder in the ceiling. cold air and darkness descend from above.",
-          "x": 4860,
-          "y": 2220
+          "description": "a pull-down ladder in the ceiling. cold air and darkness descend from above."
         },
         "created": 1784318436.318297,
         "updated": 1791069439.4307106
@@ -19076,9 +18854,7 @@
             "time": 1
           },
           "current_state": "closed",
-          "description": "a door with a frosted glass panel. the light behind it flickers, though there's no electricity.",
-          "x": 5760,
-          "y": 1260
+          "description": "a door with a frosted glass panel. the light behind it flickers, though there's no electricity."
         },
         "created": 1784318436.318297,
         "updated": 1791069439.4307106
@@ -19094,9 +18870,7 @@
             "time": 1
           },
           "current_state": "open",
-          "description": "a simple wooden door, standing ajar. darkness within.",
-          "x": 5040,
-          "y": 1140
+          "description": "a simple wooden door, standing ajar. darkness within."
         },
         "created": 1784318436.318297,
         "updated": 1791069439.4307106
@@ -19112,9 +18886,7 @@
             "time": 1
           },
           "current_state": "open",
-          "description": "another door, slightly ajar. a child's voice seems to whisper from within, then falls silent when you focus on it.",
-          "x": 5400,
-          "y": 1200
+          "description": "another door, slightly ajar. a child's voice seems to whisper from within, then falls silent when you focus on it."
         },
         "created": 1784318436.318297,
         "updated": 1791069439.4307106
@@ -19130,9 +18902,7 @@
             "time": 1
           },
           "current_state": "closed",
-          "description": "a large oak door with a polished brass knob - polished recently, as it gleams.",
-          "x": 4740,
-          "y": 1140
+          "description": "a large oak door with a polished brass knob - polished recently, as it gleams."
         },
         "created": 1784318436.318297,
         "updated": 1791069439.4307106
@@ -19148,9 +18918,7 @@
             "time": 1
           },
           "current_state": "open",
-          "description": "a small door with a faded teddy bear painting, its colors long since bled to ghosts of themselves.",
-          "x": 5700,
-          "y": 1500
+          "description": "a small door with a faded teddy bear painting, its colors long since bled to ghosts of themselves."
         },
         "created": 1784318436.318297,
         "updated": 1791069439.4307106
@@ -19169,7 +18937,7 @@
           "character_name": "miki"
         },
         "created": 1795525584.7383306,
-        "updated": 1795525584.7383306
+        "updated": 1795884339.9657128
       }
     },
     "edges": [
@@ -21534,12 +21302,6 @@
         "properties": {}
       },
       {
-        "source": "player_elena_vance",
-        "target": "area_library",
-        "type": "in",
-        "properties": {}
-      },
-      {
         "source": "player_kayla_jenkins",
         "target": "area_foyer",
         "type": "in",
@@ -21579,6 +21341,12 @@
       },
       {
         "source": "body_miki",
+        "target": "area_library",
+        "type": "in",
+        "properties": {}
+      },
+      {
+        "source": "player_elena_vance",
         "target": "area_library",
         "type": "in",
         "properties": {}
