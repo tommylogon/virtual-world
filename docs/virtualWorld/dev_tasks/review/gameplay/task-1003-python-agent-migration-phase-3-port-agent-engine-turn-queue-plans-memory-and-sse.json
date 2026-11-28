@@ -15,7 +15,7 @@
     "sse"
   ],
   "created": "2026-11-22",
-  "updated": "2026-11-24",
+  "updated": "2026-11-28",
   "horizon": "next",
   "effort": "L",
   "goal": "",
@@ -23,7 +23,9 @@
     "blocks": [],
     "blocked_by": [],
     "depends_on": [],
-    "related": [],
+    "related": [
+      "task-1021"
+    ],
     "parent": null,
     "children": [],
     "supersedes": [],

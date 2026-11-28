@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "id": "task-1020",
+  "kind": "task",
+  "number": 1020,
+  "title": "Benchmark Lab: Thinking-budget comparison sweep and optional Voice/Anti-Slop LLM judge rubric",
+  "status": "todo",
+  "priority": "medium",
+  "area": "testing",
+  "tags": [
+    "benchmark",
+    "reasoning",
+    "evaluation",
+    "voice",
+    "testing"
+  ],
+  "created": "2026-11-28",
+  "updated": "2026-11-28",
+  "horizon": "",
+  "effort": "M",
+  "goal": "",
+  "relations": {
+    "blocks": [],
+    "blocked_by": [],
+    "depends_on": [],
+    "related": [
+      "task-1018",
+      "task-1019",
+      "task-992"
+    ],
+    "parent": null,
+    "children": [],
+    "supersedes": [],
+    "superseded_by": [],
+    "invalidates": [],
+    "invalidated_by": []
+  },
+  "sections": {
+    "what": "Add a Thinking-Budget Comparison sweep (thinking OFF vs capped reasoningMaxTokens) and an optional LLM-as-Judge Voice & Anti-Slop rubric (scoring character voice, subtext, and anti-slop 1-5) to Benchmark Lab (/bench), persisted in run JSONL records.",
+    "why": "23 local runs failed strictly by hitting max_tokens inside reasoning blocks (making reasoning models look broken), and 0 of 430 saved results have voice/quality ratings, leaving automated checks blind to robotic assistant-speak vs strong character RP.",
+    "how": "1. Add a Thinking Comparison sweep option in static/js/benchmark/benchmark.js that executes each selected model across configured thinking profiles (e.g. thinking: false vs reasoningMaxTokens: 1024) and tags each result with thinking_mode / reasoning_max_tokens.\n2. Add an optional POST /api/bench/runs/<run_id>/judge endpoint (or client-side judge pass using configured judge model) evaluating character voice, subtext, and anti-slop (1-5) and persisting judge_score + judge_notes into the run JSONL.\n3. Add pytest coverage in tests/test_benchmark_routes.py.",
+    "verify": "pytest tests/test_benchmark_routes.py -q passes with thinking-budget sweep and judge score persistence tests.",
+    "acceptance": [
+      {
+        "text": "Benchmark Lab supports a Thinking Comparison sweep running selected models under thinking=false vs capped reasoningMaxTokens (e.g. 1024/2048), displaying side-by-side latency, token usage, truncation, and JSON pass rate.",
+        "done": false
+      },
+      {
+        "text": "Optional LLM-as-Judge Voice & Anti-Slop rubric scores character voice fidelity, subtext/interiority, and absence of assistant-speak (1-5) using a configurable judge model and persists judge scores alongside human ratings in run JSONL records.",
+        "done": false
+      },
+      {
+        "text": "UI exposes 1-click keyboard/button rating shortcuts on result cards so human ratings are fast to record alongside automated checks.",
+        "done": false
+      },
+      {
+        "text": "pytest tests/test_benchmark_routes.py covers thinking sweep config persistence and judge score storage.",
+        "done": false
+      }
+    ],
+    "files": [
+      "routes/benchmark.py",
+      "templates/benchmark.html",
+      "static/js/benchmark/benchmark.js",
+      "tests/test_benchmark_routes.py"
+    ],
+    "custom": {
+      "browser_ui": "Intended UI home: Benchmark Lab (/bench) -> Thinking Comparison toggle in sidebar and optional Judge button + quick 1-5 rating bar on result cards.\n\nManual verification steps:\n1. Open /bench, select a reasoning model (e.g. qwen3.5-4b), enable Thinking Comparison (Off vs 1024 budget), and verify side-by-side cards compare truncation and speed.\n2. Run optional Voice/Anti-Slop Judge on a completed run and verify scores persist when reopening from Past Runs."
+    }
+  },
+  "links": {
+    "wiki": [
+      "[[Developer Tooling]]",
+      "[[Characters/Interiority & Subtext]]"
+    ],
+    "docs": [],
+    "commits": [],
+    "urls": []
+  },
+  "evidence": [],
+  "invalidation": null,
+  "extra": {}
+}

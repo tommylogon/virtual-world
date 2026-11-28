@@ -40,6 +40,7 @@ class LLMResult:
     completion_tokens: int = 0
     latency_ms: float = 0.0
     raw: Dict[str, Any] = field(default_factory=dict)
+    tool_calls: List[Dict[str, Any]] = field(default_factory=list)
 
 
 class LLMClient:
@@ -212,3 +213,69 @@ class LLMClient:
                         yield str(delta)
                 except json.JSONDecodeError:
                     continue
+
+    def chat_with_tools(
+        self,
+        messages: List[Dict[str, Any]],
+        tools: List[Dict[str, Any]],
+        *,
+        tool_choice: Any = "auto",
+        temperature: Optional[float] = None,
+        max_tokens: Optional[int] = None,
+    ) -> LLMResult:
+        """Execute a native OpenAI-compatible tool-calling chat completion (task-1021).
+
+        When ``max_tokens`` is 0 (Auto), omits ``max_tokens`` so reasoning models
+        do not starve inside reasoning tokens before emitting ``tool_calls``.
+        """
+        t0 = time.perf_counter()
+        eff_max = self.config.max_tokens if max_tokens is None else max_tokens
+        payload: Dict[str, Any] = {
+            "model": self.config.model,
+            "messages": [dict(m) for m in messages],
+            "tools": list(tools),
+            "tool_choice": tool_choice,
+            "temperature": self.config.temperature if temperature is None else temperature,
+            "stream": False,
+        }
+        if eff_max and int(eff_max) > 0:
+            payload["max_tokens"] = int(eff_max)
+        if self.config.reasoning_max_tokens is not None and int(self.config.reasoning_max_tokens) > 0:
+            payload["reasoning"] = {"max_tokens": int(self.config.reasoning_max_tokens)}
+
+        resp = requests.post(
+            self._endpoint(),
+            headers=self._headers(),
+            json=payload,
+            timeout=self.config.timeout_s,
+        )
+        # Auto-degrade if provider rejects top-level reasoning field
+        if resp.status_code in (400, 422) and "reasoning" in payload:
+            payload.pop("reasoning", None)
+            resp = requests.post(
+                self._endpoint(),
+                headers=self._headers(),
+                json=payload,
+                timeout=self.config.timeout_s,
+            )
+
+        resp.raise_for_status()
+        data = resp.json()
+        lat_ms = (time.perf_counter() - t0) * 1000.0
+
+        choice = (data.get("choices") or [{}])[0]
+        msg = choice.get("message") or {}
+        content = str(msg.get("content") or "")
+        reasoning = str(msg.get("reasoning_content") or msg.get("reasoning") or "")
+        tool_calls = list(msg.get("tool_calls") or [])
+        usage = data.get("usage") or {}
+        return LLMResult(
+            content=content,
+            reasoning=reasoning,
+            model=str(data.get("model") or self.config.model),
+            prompt_tokens=int(usage.get("prompt_tokens") or 0),
+            completion_tokens=int(usage.get("completion_tokens") or 0),
+            latency_ms=round(lat_ms, 1),
+            raw=data,
+            tool_calls=tool_calls,
+        )

@@ -247,3 +247,55 @@ def build_result_reaction_messages(
         {"role": "system", "content": build_system_prompt(world, react_mode=True)},
         {"role": "user", "content": "\n\n".join(parts)},
     ]
+
+
+def build_tool_turn_messages(
+    world: Any,
+    char_name: str,
+    *,
+    last_result: str = "",
+    memory_thought: str = "",
+    plan_steps: Optional[List[str]] = None,
+    recent_speech: Optional[List[str]] = None,
+) -> List[Dict[str, str]]:
+    """Build zero-JSON [system, user] messages for Direct Per-Verb Tool Mode (task-1021)."""
+    player = (getattr(world, "players", None) or {}).get(char_name)
+    if player is None:
+        raise KeyError(f"Unknown character: {char_name}")
+
+    tick = int(getattr(world, "time_ticks", 0) or 0)
+    personality = str(getattr(player, "personality", "") or getattr(player, "description", "") or "").strip()
+    state_block = build_character_state(player)
+    room_block = build_room_context(world, player)
+    mem_block = _build_memory_block(player, memory_thought, max_tick=tick)
+    plan_block = _build_plan_block(player, plan_steps)
+
+    parts = [f"You are {char_name}."]
+    if personality:
+        parts.append(personality)
+    parts.append(state_block)
+    parts.append(room_block)
+    if mem_block:
+        parts.append(mem_block)
+    if plan_block:
+        parts.append(plan_block)
+    if recent_speech:
+        parts.append("=== RECENT SPEECH ===\n" + "\n".join(recent_speech[-6:]))
+    if last_result:
+        parts.append(f"=== LAST RESULT ===\n{last_result}")
+    parts.append(
+        "Decide what to do right now. Use the provided tools one at a time to speak, "
+        "recall memories, or take physical actions. Stop calling tools when your turn is complete."
+    )
+
+    sys_msg = (
+        f"You are roleplaying as {char_name} inside a live simulation.\n"
+        "Stay in character. Write brief first-person thoughts in plain prose (never JSON), "
+        "and act strictly through the provided function tools, one tool call per step.\n"
+        "Only currently affordable action tiers are offered as tools. When you have finished acting "
+        "for this turn, reply briefly with no tool call."
+    )
+    return [
+        {"role": "system", "content": sys_msg},
+        {"role": "user", "content": "\n\n".join(parts)},
+    ]

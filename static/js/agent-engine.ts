@@ -1717,6 +1717,55 @@ class AgentEngine {
                             combinedResponse = null;
                         }
                     }
+                    // Opt-in Direct Per-Verb Affordance Tool Turn Mode (task-1021)
+                    if ((config as any).agentToolMode && !(window as any).__disableToolTurnMode) {
+                        try {
+                            const llmCfg = typeof (config as any).toLLMConfig === 'function' ? (config as any).toLLMConfig() : {};
+                            const toolResp = await fetch('/api/agent/tool-turn', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    character: charName,
+                                    max_rounds: Number((config as any).agentMaxToolRounds || 4),
+                                    memory_thought: memoryNL || '',
+                                    last_result: loopLastResult || '',
+                                    llm: {
+                                        base_url: llmCfg.apiBase || (config as any).apiBase || '',
+                                        api_key: llmCfg.apiKey || (config as any).apiKey || '',
+                                        model: llmCfg.model || (config as any).model || '',
+                                        temperature: Number(llmCfg.temperature ?? 0.7),
+                                        max_tokens: 0,
+                                        reasoning_max_tokens: llmCfg.reasoningMaxTokens || null,
+                                    },
+                                }),
+                            });
+                            if (toolResp.ok) {
+                                const toolData = await toolResp.json();
+                                const rounds: any[] = Array.isArray(toolData?.rounds) ? toolData.rounds : [];
+                                for (const rr of rounds) {
+                                    if (rr.thought) {
+                                        events.logThought(charName, rr.thought);
+                                        this._persistInnerMonologue(charName, rr.thought, null);
+                                    }
+                                    const out = rr.outcome || {};
+                                    if (rr.tool_called === 'speak' && out.speech) {
+                                        events.logSpeech(charName, out.speech, out.volume || 'say', out.target || null, out.tone || 'normal');
+                                    } else if (rr.tool_called === 'recall' && Array.isArray(out.recalled)) {
+                                        events.log('system', charName, `Recalled (${out.query || 'memory'}): ${out.recalled[0] || ''}`);
+                                    } else if (rr.tool_called && out.command) {
+                                        events.logAction(charName, out.command, out.output || '');
+                                        events.trackAction(charName, rr.thought || '', out.command, out.output || '', '');
+                                    }
+                                }
+                                await worldState.fetch();
+                                await this._endTurnEarly(null);
+                                return;
+                            }
+                        } catch (_toolErr) {
+                            // Fall through to standard 1-shot path on network/provider error
+                        }
+                    }
+
                     if (combinedResponse === null) {
                         const pyPrompt: any = await (ApiClient as any).getAgentPrompt?.({
                             character: charName,

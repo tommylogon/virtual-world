@@ -526,6 +526,20 @@
                         </div>
                         <div class="settings-group">
                             <div class="settings-group-title" style="display:flex;align-items:center;justify-content:space-between;">
+                                <span><span class="group-icon">🛠️</span> Agentic Tool-Calling Turn Mode (Direct Verbs)</span>
+                                <label class="toggle-label" style="font-size:11px;cursor:pointer;">
+                                    <input type="checkbox" id="agent-tool-mode" data-config="agentToolMode" onchange="config.agentToolMode=this.checked;config.save();">
+                                    Enable Tool-Calling Turns
+                                </label>
+                            </div>
+                            <div class="field-hint" style="margin-bottom:8px;">Uses native function calling with dynamically slot-pruned direct verb tools (examine, take, drink, eat, approach, go, speak, recall, look, plan) and a zero-JSON prompt. Recommended for tool-capable models (lfm3, gemma-4, qwen3.8, glm-4.7).</div>
+                            <div class="settings-field">
+                                <label for="agent-max-tool-rounds">Max Tool Rounds per Turn (1-8)</label>
+                                <input type="number" id="agent-max-tool-rounds" data-config="agentMaxToolRounds" value="4" min="1" max="8" onchange="config.agentMaxToolRounds=Math.max(1,Math.min(8,parseInt(this.value,10)||4));config.save();">
+                            </div>
+                        </div>
+                        <div class="settings-group">
+                            <div class="settings-group-title" style="display:flex;align-items:center;justify-content:space-between;">
                                 <span><span class="group-icon">🎭</span> Dedicated Action Interpreter (Task-943)</span>
                                 <label class="toggle-label" style="font-size:11px;cursor:pointer;">
                                     <input type="checkbox" id="interpreter-model-enabled" data-config="interpreterModelEnabled" onchange="config.interpreterModelEnabled=this.checked;document.getElementById('interpreter-model-fields').style.display=this.checked?'block':'none';config.save();">

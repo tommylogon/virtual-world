@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "id": "task-1018",
+  "kind": "task",
+  "number": 1018,
+  "title": "Benchmark Lab: Cross-run aggregated Leaderboard (Speed vs JSON vs Grounding vs Ratings) and numeric score persistence",
+  "status": "todo",
+  "priority": "medium",
+  "area": "testing",
+  "tags": [
+    "benchmark",
+    "testing",
+    "ui",
+    "local-llm"
+  ],
+  "created": "2026-11-28",
+  "updated": "2026-11-28",
+  "horizon": "",
+  "effort": "M",
+  "goal": "",
+  "relations": {
+    "blocks": [],
+    "blocked_by": [],
+    "depends_on": [],
+    "related": [
+      "task-1019",
+      "task-1020"
+    ],
+    "parent": null,
+    "children": [],
+    "supersedes": [],
+    "superseded_by": [],
+    "invalidates": [],
+    "invalidated_by": []
+  },
+  "sections": {
+    "what": "Fix null score persistence in benchmark run records and add a cross-run aggregated Leaderboard API (GET /api/bench/leaderboard) and sortable/filterable Leaderboard UI in /bench comparing speed (tok/s, total s), JSON validity, check pass rate, truncations, and human ratings across all saved runs.",
+    "why": "48 saved runs (430 rows) currently sit in isolated JSONL files with null score fields on most entries and no cross-run leaderboard, making it hard to spot Pareto winners like qwen3.8-9b-distill (24.1 tok/s, 100% checks) vs slow VRAM-spilling models.",
+    "how": "1. In static/js/benchmark/benchmark.js and routes/benchmark.py, ensure score and maxScore are always computed and persisted when saving runs (not null).\n2. Add GET /api/bench/leaderboard in routes/benchmark.py scanning data/model_bench/runs/*.jsonl + model_registry.json, computing per-model aggregates (falling back to flags pass/total when legacy score is null) and optional role/provider filters.\n3. Render a sortable, responsive Leaderboard table in templates/benchmark.html + static/js/benchmark/benchmark.js with Local/Free/Status/Min-Runs filters.\n4. Add route tests in tests/test_benchmark_routes.py.",
+    "verify": "pytest tests/test_benchmark_routes.py -q passes with leaderboard and score persistence tests.",
+    "acceptance": [
+      {
+        "text": "Every saved benchmark run entry persists numeric score and maxScore (with fallback computation from flags for existing historical runs where score is null).",
+        "done": false
+      },
+      {
+        "text": "GET /api/bench/leaderboard aggregates all data/model_bench/runs/*.jsonl and data/model_bench/model_registry.json into per-model metrics (n_runs, json_valid_pct, check_pass_pct, avg_tps, avg_total_s, truncation_count, avg_rating, status, is_free).",
+        "done": false
+      },
+      {
+        "text": "Benchmark Lab (/bench) displays a sortable, filterable Cross-Run Leaderboard view (Local only, Free only, Hide Do Not Use, min runs) using modern responsive layout.",
+        "done": false
+      },
+      {
+        "text": "pytest tests/test_benchmark_routes.py covers /api/bench/leaderboard aggregation and score persistence.",
+        "done": false
+      }
+    ],
+    "files": [
+      "routes/benchmark.py",
+      "templates/benchmark.html",
+      "static/js/benchmark/benchmark.js",
+      "tests/test_benchmark_routes.py"
+    ],
+    "custom": {
+      "browser_ui": "Intended UI home: Benchmark Lab (/bench) -> Leaderboard tab/panel alongside the comparison grid and Past Runs.\n\nManual verification steps:\n1. Open /bench and switch to Leaderboard.\n2. Verify all 48+ historical runs aggregate cleanly with tok/s, JSON%, check pass%, truncations, and ratings.\n3. Filter by Local only and sort by check pass% and tok/s."
+    }
+  },
+  "links": {
+    "wiki": [
+      "[[Developer Tooling]]"
+    ],
+    "docs": [],
+    "commits": [],
+    "urls": []
+  },
+  "evidence": [],
+  "invalidation": null,
+  "extra": {}
+}

@@ -124,6 +124,130 @@ class AgentRunner:
             react_parsed=react_parsed,
         )
 
+    def step_character_tool_mode(
+        self,
+        char_name: str,
+        *,
+        max_rounds: int = 4,
+        memory_thought: str = "",
+        last_result: str = "",
+        action_executor: Optional[Any] = None,
+    ) -> Dict[str, Any]:
+        """Run one multi-round Direct Per-Verb Affordance Tool turn (task-1021)."""
+        import json as _json
+        from engine.agent.prompt_builder.turn_prompts import build_tool_turn_messages
+        from engine.agent.tier_tools import (
+            build_direct_verb_tools,
+            execute_direct_tool,
+            sanitize_tool_prose,
+        )
+
+        player = (getattr(self.world, "players", None) or {}).get(char_name)
+        if player is None:
+            raise KeyError(f"Unknown character: {char_name}")
+
+        messages: List[Dict[str, Any]] = list(
+            build_tool_turn_messages(
+                self.world,
+                char_name,
+                last_result=last_result or self.last_results.get(char_name, ""),
+                memory_thought=memory_thought,
+            )
+        )
+
+        used_this_turn: set = set()
+        rounds: List[Dict[str, Any]] = []
+        unaffordable_attempts = 0
+        grounding_errors = 0
+        last_action_out = ""
+
+        for r_idx in range(max(1, int(max_rounds or 4))):
+            tools, slots_before = build_direct_verb_tools(
+                self.world,
+                player,
+                used_this_turn=used_this_turn,
+            )
+            offered = [t["function"]["name"] for t in tools]
+            res = self.llm.chat_with_tools(messages, tools, max_tokens=0)
+            thought = sanitize_tool_prose(res.content)
+            calls = list(res.tool_calls or [])
+
+            round_rec: Dict[str, Any] = {
+                "round": r_idx + 1,
+                "latency_ms": res.latency_ms,
+                "slots_before": dict(slots_before),
+                "tools_offered": offered,
+                "thought": thought,
+                "tool_called": None,
+                "args": None,
+                "outcome": None,
+                "slots_after": dict(getattr(player, "action_points", {}) or {}),
+            }
+
+            if not calls:
+                rounds.append(round_rec)
+                break
+
+            messages.append({
+                "role": "assistant",
+                "content": res.content or "",
+                "tool_calls": calls,
+            })
+
+            for idx, call in enumerate(calls):
+                fn = call.get("function") or {}
+                tname = str(fn.get("name") or "")
+                raw_args = fn.get("arguments") or "{}"
+                try:
+                    parsed_args = _json.loads(raw_args) if isinstance(raw_args, str) else dict(raw_args)
+                except Exception:
+                    parsed_args = {}
+
+                if idx > 0:
+                    outcome = {
+                        "ok": False,
+                        "error": "Only the first tool call ran. Review its result before choosing another action.",
+                    }
+                else:
+                    outcome = execute_direct_tool(
+                        self.world,
+                        player,
+                        tname,
+                        parsed_args,
+                        action_executor=action_executor,
+                    )
+                    used_this_turn.add(tname)
+                    round_rec["tool_called"] = tname
+                    round_rec["args"] = parsed_args
+                    round_rec["outcome"] = outcome
+                    if outcome.get("unaffordable"):
+                        unaffordable_attempts += 1
+                    if outcome.get("grounding_error"):
+                        grounding_errors += 1
+                    if outcome.get("output"):
+                        last_action_out = str(outcome["output"])
+
+                messages.append({
+                    "role": "tool",
+                    "tool_call_id": call.get("id") or f"call_{r_idx}_{idx}",
+                    "name": tname,
+                    "content": _json.dumps(outcome, ensure_ascii=False),
+                })
+
+            round_rec["slots_after"] = dict(getattr(player, "action_points", {}) or {})
+            rounds.append(round_rec)
+
+        if last_action_out:
+            self.last_results[char_name] = last_action_out
+
+        return {
+            "character": char_name,
+            "rounds": rounds,
+            "unaffordable_attempts": unaffordable_attempts,
+            "grounding_errors": grounding_errors,
+            "slots": dict(getattr(player, "action_points", {}) or {}),
+        }
+
     def step_next(self, *, run_react: bool = False) -> Optional[StepOutcome]:
         """Run the next character in the turn queue and advance."""
         if not self.turn_queue.queue:

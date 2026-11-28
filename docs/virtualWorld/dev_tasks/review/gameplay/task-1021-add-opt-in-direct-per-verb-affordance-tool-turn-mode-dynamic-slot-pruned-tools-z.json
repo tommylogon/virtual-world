@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "id": "task-1021",
+  "kind": "task",
+  "number": 1021,
+  "title": "Add opt-in Direct Per-Verb Affordance Tool Turn Mode (dynamic slot-pruned tools + zero-JSON prompt)",
+  "status": "review",
+  "priority": "high",
+  "area": "gameplay",
+  "tags": [
+    "agent",
+    "tool-calling",
+    "action-tiers",
+    "prompting",
+    "local-llm"
+  ],
+  "created": "2026-11-28",
+  "updated": "2026-11-28",
+  "horizon": "",
+  "effort": "L",
+  "goal": "",
+  "relations": {
+    "blocks": [],
+    "blocked_by": [],
+    "depends_on": [],
+    "related": [
+      "task-943",
+      "task-992",
+      "task-1003"
+    ],
+    "parent": null,
+    "children": [],
+    "supersedes": [],
+    "superseded_by": [],
+    "invalidates": [],
+    "invalidated_by": []
+  },
+  "sections": {
+    "what": "Integrate an opt-in multi-round Agentic Tool-Calling Turn Mode into Viwo's turn engine using direct per-verb affordance tools (speak, recall, look, plan, approach, drink, eat, use, examine, take, go, search) dynamically pruned per round from Player.action_points + room/inventory context, paired with a zero-JSON tool prompt.",
+    "why": "Live prototype testing (prototypes/test_agentic_tier_tools.py) across Z.ai glm-4.7, qwen3.8-9b-distill, lfm3-1.7b-heretic-abliterated, and lfm3-vl-2b proved Direct Per-Verb Tools is 2.3x faster than current 1-shot JSON on glm-4.7 (37.4s vs 84.7s), eliminates stateless plan->plan->plan amnesia loops, achieves 0/22 unaffordable attempts and 0 grounding errors across small local models (1.7B-9B), and lets prose flow naturally outside JSON.",
+    "how": "1. Promote the proven Direct Per-Verb Affordance Tool prototype (prototypes/test_agentic_tier_tools.py --tool-style direct) into engine/agent/tier_tools.py:\n   - Fix carried inventory resolution to read real graph EDGE_INVENTORY items (not player.inventory list) so drink/eat/use/drop list actual carried items (e.g. protein_bar, water_bottle).\n   - Dynamically prune tools before each round from Player.action_points + build_scene() + used_this_turn (drop major verbs at major==0, minor verbs at minor==0 and major==0, plan/look once called).\n   - Always enforce engine.action_tiers.apply_action_gate server-side on every tool call as a hard safety net.\n   - Sanitize literal 'null'/'none' args, deduplicate identical item/target args, and strip stray </think> tags from prose.\n2. Add build_tool_turn_messages() in engine/agent/prompt_builder/turn_prompts.py with zero legacy JSON schema cues (prose thoughts in assistant content, mechanics strictly in tool_calls).\n3. Add chat_with_tools() support to engine/agent/llm_client.py (omitting max_tokens when 0 = Auto so reasoning models do not starve inside reasoning tokens) and wire multi-round execution into AgentRunner.step_character() + routes/agent_ops.py.\n4. Add opt-in config keys (agentToolMode, agentMaxToolRounds) in static/js/config.ts and wire AgentEngine to route turns to the tool-calling loop when enabled, preserving 1-shot JSON and ActionInterpreter (task-943) for non-tool-calling RP fine-tunes.\n5. Add deterministic pytest coverage in tests/test_agent_tier_tools.py.",
+    "verify": "pytest tests/test_agent_tier_tools.py tests/test_agent_python_loop.py -q and npm run build:ts pass with 0 errors.",
+    "acceptance": [
+      {
+        "text": "engine/agent/tier_tools.py (or tool-mode module) builds direct per-verb OpenAI-compatible tools (speak, recall, look, plan, approach, drink, eat, use, drop, examine, take, go, search, rest, open, close) tagged [FREE]/[MINOR]/[MAJOR], grounded with live room items/exits/people and graph inventory (EDGE_INVENTORY), and dynamically pruned each round from Player.action_points and used_this_turn (dropping major verbs when major==0, minor verbs when minor==0 and major==0, and plan/look once used).",
+        "done": false
+      },
+      {
+        "text": "A dedicated zero-JSON tool-mode prompt builder (using build_character_state + build_room_context + recent memories, with zero legacy JSON schema cues) drives multi-round tool-calling turns with Auto max_tokens (omitted when 0), server-side apply_action_gate enforcement, stray </think> stripping, and literal 'null'/'none' arg sanitization.",
+        "done": false
+      },
+      {
+        "text": "Opt-in toggle (agentToolMode / maxToolRounds) is exposed in Settings (static/js/config.ts + UI) and wired through AgentRunner / AgentEngine while keeping existing 1-shot JSON and ActionInterpreter (task-943) modes intact for non-tool-calling RP fine-tunes.",
+        "done": false
+      },
+      {
+        "text": "Unit and headless e2e tests in tests/test_agent_tier_tools.py verify dynamic tool pruning per round, zero unaffordable slot leaks, graph inventory grounding, and clean turn termination.",
+        "done": false
+      }
+    ],
+    "files": [
+      "prototypes/test_agentic_tier_tools.py",
+      "engine/agent/runner.py",
+      "engine/agent/llm_client.py",
+      "engine/agent/prompt_builder/turn_prompts.py",
+      "routes/agent_ops.py",
+      "static/js/config.ts",
+      "static/js/agent-engine.ts",
+      "tests/test_agent_tier_tools.py"
+    ],
+    "custom": {
+      "browser_ui": "Intended UI home: Settings -> Agent / Model Hub -> opt-in 'Agentic Tool-Calling Turn Mode' toggle + Max Tool Rounds (default 4) setting, plus live per-round action/speech/thought streaming in the Event Stream.\n\nManual verification steps:\n1. Enable Agentic Tool-Calling Turn Mode in Settings and run a turn on mansion.json with a tool-capable model (e.g. glm-4.7, qwen3.8-9b-distill, or lfm3-1.7b-heretic-abliterated).\n2. Confirm character executes multi-step actions (e.g. take -> drink -> speak -> plan) in one turn with 0 unaffordable slot errors and clean prose in Event Stream."
+    }
+  },
+  "links": {
+    "wiki": [
+      "[[AI & Narration/Agent Engine]]",
+      "[[Gameplay/Turn Queue & Human Turns]]"
+    ],
+    "docs": [],
+    "commits": [],
+    "urls": []
+  },
+  "evidence": [],
+  "invalidation": null,
+  "extra": {},
+  "history": [
+    {
+      "from": "todo",
+      "to": "inprogress",
+      "at": "2026-11-28T18:49:25Z"
+    },
+    {
+      "from": "inprogress",
+      "to": "review",
+      "at": "2026-11-28T18:53:33Z"
+    }
+  ]
+}

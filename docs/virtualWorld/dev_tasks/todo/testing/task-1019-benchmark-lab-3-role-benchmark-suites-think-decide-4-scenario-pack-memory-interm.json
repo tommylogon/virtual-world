@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "id": "task-1019",
+  "kind": "task",
+  "number": 1019,
+  "title": "Benchmark Lab: 3-role benchmark suites (Think-Decide 4-scenario pack, Memory Intermediator, Action Interpreter)",
+  "status": "todo",
+  "priority": "medium",
+  "area": "testing",
+  "tags": [
+    "benchmark",
+    "testing",
+    "local-llm",
+    "intermediator",
+    "interpreter"
+  ],
+  "created": "2026-11-28",
+  "updated": "2026-11-28",
+  "horizon": "",
+  "effort": "L",
+  "goal": "",
+  "relations": {
+    "blocks": [],
+    "blocked_by": [],
+    "depends_on": [],
+    "related": [
+      "task-1018",
+      "task-943",
+      "task-1020"
+    ],
+    "parent": null,
+    "children": [],
+    "supersedes": [],
+    "superseded_by": [],
+    "invalidates": [],
+    "invalidated_by": []
+  },
+  "sections": {
+    "what": "Extend Benchmark Lab (/bench) to benchmark all 3 Viwo LLM roles separately - Think-Decide (4-scenario pack), Memory Intermediator (relative-age synthesis), and Action Interpreter (prose-to-canonical JSON) - with role-specific automated checks and role tags in saved runs.",
+    "why": "All 48 current benchmark runs only test a single frozen Think-Decide turn snapshot, so fast 2B-4B worker models (like gemma-4-e2b at 70 tok/s) cannot be evaluated accurately for Intermediator or Action Interpreter roles separately from full RP Actor models.",
+    "how": "1. Add built-in prompt suites in routes/benchmark.py (or data/model_bench/suites/) for the 3 roles: think_decide_pack (4 diverse scenarios), memory_intermediator (3 trace-age synthesis prompts with automated deictic/meta-label/JSON validators), and action_interpreter (3 prose-to-canonical-JSON extraction prompts with field-preservation validators).\n2. Add a Role/Suite picker in templates/benchmark.html and static/js/benchmark/benchmark.js; record role and suite_id on saved JSONL runs.\n3. Add pytest tests in tests/test_benchmark_routes.py verifying suite listing and automated validators for all 3 roles.",
+    "verify": "pytest tests/test_benchmark_routes.py -q passes with validators for all 3 role suites.",
+    "acceptance": [
+      {
+        "text": "Benchmark Lab supports selecting the target Viwo role: Think-Decide, Memory Intermediator (/api/agent/memory/synthesize), or Action Interpreter (prose -> canonical JSON), stamping role and suite_id into saved run records.",
+        "done": false
+      },
+      {
+        "text": "Think-Decide suite includes a 4-scenario prompt pack (quiet dialogue, locked-door/item grounding, fear/combat stress, stranger/fog-of-war) instead of relying on one frozen room snapshot.",
+        "done": false
+      },
+      {
+        "text": "Memory Intermediator suite validates JSON output, relative-age fidelity, zero deictic time-word leaks, and zero meta-labels/bullets; Action Interpreter suite validates preservation of action, item, target, speech, volume, emote, inner_monologue, and memory.",
+        "done": false
+      },
+      {
+        "text": "Leaderboard and Past Runs can filter by role so best Actor models and best fast Worker models are ranked separately.",
+        "done": false
+      }
+    ],
+    "files": [
+      "routes/benchmark.py",
+      "templates/benchmark.html",
+      "static/js/benchmark/benchmark.js",
+      "tests/test_benchmark_routes.py"
+    ],
+    "custom": {
+      "browser_ui": "Intended UI home: Benchmark Lab (/bench) -> Role / Suite selector in the run config sidebar (Think-Decide Pack, Memory Intermediator, Action Interpreter).\n\nManual verification steps:\n1. Open /bench, select Memory Intermediator suite, run 2B/4B local models (e.g. gemma-4-e2b), and verify relative-age / JSON checks display on cards.\n2. Select Action Interpreter suite, run fast local models, and verify canonical field extraction checks."
+    }
+  },
+  "links": {
+    "wiki": [
+      "[[Developer Tooling]]",
+      "[[AI & Narration/Agent Engine]]"
+    ],
+    "docs": [],
+    "commits": [],
+    "urls": []
+  },
+  "evidence": [],
+  "invalidation": null,
+  "extra": {}
+}

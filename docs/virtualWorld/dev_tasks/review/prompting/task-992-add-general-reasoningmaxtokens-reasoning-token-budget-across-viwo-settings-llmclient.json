@@ -15,7 +15,7 @@
     "benchmark"
   ],
   "created": "2026-11-20",
-  "updated": "2026-11-20",
+  "updated": "2026-11-28",
   "horizon": "now",
   "effort": "s",
   "goal": "",
@@ -25,7 +25,9 @@
     "depends_on": [],
     "related": [
       "task-907",
-      "task-945"
+      "task-945",
+      "task-1020",
+      "task-1021"
     ],
     "parent": null,
     "children": [],

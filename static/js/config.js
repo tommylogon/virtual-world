@@ -51,6 +51,8 @@ const CONFIG_SCHEMA = {
     interpreterApiKey: { storageKey: 'interpreter_api_key', type: 'string', default: 'not-needed' },
     interpreterModel: { storageKey: 'interpreter_model', type: 'string', default: 'lfm3-1.7b@q4_0' },
     interpreterApiFormat: { storageKey: 'interpreter_api_format', type: 'string', default: 'auto' },
+    agentToolMode: { storageKey: 'agent_tool_mode', type: 'boolean', default: false },
+    agentMaxToolRounds: { storageKey: 'agent_max_tool_rounds', type: 'number', default: 4, min: 1, max: 8, integer: true },
     visionEnabled: { storageKey: 'vision_enabled', type: 'boolean', default: false },
     thinking: { storageKey: 'thinking', type: 'boolean', default: false },
     thinkingEffort: { storageKey: 'thinking_effort', type: 'string', default: 'high' },

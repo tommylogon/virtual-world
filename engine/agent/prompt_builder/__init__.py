@@ -7,6 +7,7 @@ from engine.agent.prompt_builder.system_prompt import build_json_example, build_
 from engine.agent.prompt_builder.turn_prompts import (
     build_result_reaction_messages,
     build_think_decide_messages,
+    build_tool_turn_messages,
 )
 
 __all__ = [
@@ -16,4 +17,5 @@ __all__ = [
     "build_room_context",
     "build_system_prompt",
     "build_think_decide_messages",
+    "build_tool_turn_messages",
 ]

@@ -326,3 +326,42 @@ def handle_plan_generate():
         turn_number=int(data.get("turn_number", 0) or 0),
     )
     return jsonify({"ok": True, "character": char_name, "steps": steps})
+
+
+@agent_ops_bp.route("/api/agent/tool-turn", methods=["POST"])
+def handle_agent_tool_turn():
+    """Run one multi-round Direct Per-Verb Affordance Tool turn on Python (task-1021)."""
+    data = request.get_json(silent=True) or {}
+    world = _get_world()
+    char_name = str(data.get("character") or getattr(world, "active_player", "") or "")
+    if not char_name or char_name not in world.players:
+        return jsonify({"error": f"Unknown character: {char_name}"}), 404
+
+    app_obj = current_app._get_current_object()
+
+    def _exec_action(cname: str, cmd: str) -> str:
+        prev = getattr(world, "active_player", None)
+        world.active_player = cname
+        try:
+            with app_obj.test_client() as tc:
+                resp = tc.post("/api/action", json={"action": cmd, "character": cname})
+                payload = resp.get_json(silent=True) or {}
+                return str(payload.get("output") or payload.get("message") or payload.get("error") or "")
+        finally:
+            if prev is not None:
+                world.active_player = prev
+
+    cfg = _llm_config_from_payload(data)
+    # Default Auto (0) max_tokens for tool-calling turns so reasoning models never starve.
+    if "max_tokens" not in (data.get("llm") or {}):
+        cfg.max_tokens = 0
+    client = LLMClient(cfg)
+    runner = AgentRunner(world, client)
+    result = runner.step_character_tool_mode(
+        char_name,
+        max_rounds=int(data.get("max_rounds", 4) or 4),
+        memory_thought=str(data.get("memory_thought") or ""),
+        last_result=str(data.get("last_result") or ""),
+        action_executor=_exec_action,
+    )
+    return jsonify({"ok": True, **result})
