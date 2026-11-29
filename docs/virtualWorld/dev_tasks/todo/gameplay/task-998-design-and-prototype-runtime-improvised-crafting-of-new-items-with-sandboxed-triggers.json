@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "id": "task-998",
+  "kind": "task",
+  "number": 998,
+  "title": "Design & prototype runtime improvised crafting of new items with sandboxed triggers",
+  "status": "todo",
+  "priority": "low",
+  "area": "gameplay",
+  "tags": [
+    "crafting",
+    "items",
+    "triggers",
+    "llm",
+    "design"
+  ],
+  "created": "2026-11-29",
+  "updated": "2026-11-29",
+  "horizon": "later",
+  "effort": "l",
+  "goal": "",
+  "relations": {
+    "blocks": [],
+    "blocked_by": [],
+    "depends_on": [],
+    "related": [
+      "task-997"
+    ],
+    "parent": null,
+    "children": [],
+    "supersedes": [],
+    "superseded_by": [],
+    "invalidates": [],
+    "invalidated_by": []
+  },
+  "sections": {
+    "what": "Evaluate and prototype runtime improvised crafting so a character can combine real carried/reachable materials (e.g. rag + bottle + lighter fluid, or stick + twine + shard) to synthesize a new item (with validated, sandboxed triggers/properties) that does not yet exist in `data/library/recipes/` or the item library.",
+    "why": "Today `engine/crafting.py` (`CraftingSystem`) only crafts predefined recipes hydrating existing item library IDs. Authoring-time AI item + trigger generation already exists (`static/js/item-library/ai-generation.ts`, `static/js/shared/trigger-suggest-ai.ts`), so reusing that schema/validation pipeline at runtime could enable emergent problem-solving without breaking physical conservation or simulation invariants.",
+    "how": "1. Design guardrails first: require real physical ingredients (consumed/transformed, conserving weight), a skill check (e.g. Crafting/Tinkering/Medicine), and a strict allowlist of safe trigger effects (no arbitrary teleport/kill/stat-cheat).\n2. Reuse existing item + trigger generation schemas (`static/js/item-library/ai-generation.ts`, `static/js/shared/trigger-suggest-ai.ts`, `static/js/shared/trigger-def.ts`) to propose the new item definition and validate it before spawning.\n3. Decide whether improvised items stay scenario-local (on the world graph only) or can optionally be promoted to `data/library/items/`.\n4. Add an explicit toggle in Settings (`allowImprovisedCrafting`, default off) so deterministic/authored scenarios are unaffected unless opted in.",
+    "verify": "1. With `allowImprovisedCrafting` enabled, combine two physical items and verify ingredients are consumed, weight is conserved, and the spawned item has valid schema/triggers.\n2. Verify disallowed/unsafe trigger effects are rejected by the validator.\n3. Verify with the toggle off, `CraftingSystem` behaves identically to today.",
+    "acceptance": [
+      {
+        "text": "Design guardrails (ingredient consumption, weight conservation, skill check, safe trigger effect allowlist, opt-in setting) are documented and enforced.",
+        "done": false
+      },
+      {
+        "text": "Reuses existing item/trigger generation and validation (`trigger-def.ts`, `ai-generation.ts`) rather than inventing a second schema.",
+        "done": false
+      },
+      {
+        "text": "Opt-in toggle (`allowImprovisedCrafting`, default off) keeps existing recipe-only scenarios unaffected.",
+        "done": false
+      }
+    ],
+    "files": [
+      "engine/crafting.py",
+      "engine/trigger_system.py",
+      "static/js/item-library/ai-generation.ts",
+      "static/js/shared/trigger-suggest-ai.ts",
+      "static/js/shared/trigger-def.ts"
+    ],
+    "custom": {}
+  },
+  "links": {
+    "wiki": [
+      "[[Items & Inventory/Items Overview]]",
+      "[[Rules Engine/Triggers & Effects]]"
+    ],
+    "docs": [],
+    "commits": [],
+    "urls": []
+  },
+  "evidence": [],
+  "invalidation": null
+}
