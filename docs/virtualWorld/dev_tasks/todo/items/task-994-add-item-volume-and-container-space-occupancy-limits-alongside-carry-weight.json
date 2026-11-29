@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "id": "task-994",
+  "kind": "task",
+  "number": 994,
+  "title": "Add item volume and container space-occupancy limits alongside carry weight",
+  "status": "todo",
+  "priority": "low",
+  "area": "items",
+  "tags": [
+    "items",
+    "inventory",
+    "containers",
+    "simulation"
+  ],
+  "created": "2026-11-29",
+  "updated": "2026-11-29",
+  "horizon": "later",
+  "effort": "m",
+  "goal": "",
+  "relations": {
+    "blocks": [],
+    "blocked_by": [],
+    "depends_on": [],
+    "related": [],
+    "parent": null,
+    "children": [],
+    "supersedes": [],
+    "superseded_by": [],
+    "invalidates": [],
+    "invalidated_by": []
+  },
+  "sections": {
+    "what": "Add optional physical `volume` (liters or abstract bulk units) on items and `max_volume` capacity on containers/pockets so a character cannot stuff bulky objects (e.g. a rifle, painting, or fur coat) into a tiny pocket or already-full backpack even when weight is within carry limits.",
+    "why": "Today `engine/items/carry_weight.py`, `engine/items/place_actions.py`, and `engine/items/take_drop_actions.py` enforce weight (kg) and hand/body slots, but have zero volume/bulk checks. A light-but-bulky item can fit inside any container regardless of physical space.",
+    "how": "1. Define optional `volume` (default derived from `weight` or small fallback when omitted) and container `max_volume` (optional; unset = unconstrained for backwards compatibility) in `engine/items/carry_weight.py`.\n2. Extend `_check_container_capacity` in `engine/items/place_actions.py` (and `stow`/`put` paths) to reject placing an item when `used_volume + item_volume > max_volume` with a clear physical refusal message.\n3. Account for nested container volume (soft/collapsible bags vs rigid containers) and surface `volume` / `max_volume` fields in `static/js/inspector/item-view.ts`.\n4. Add unit tests covering bulky-item rejection, weight-ok-but-volume-full containers, and backwards compatibility for items/containers without `volume` / `max_volume`.",
+    "verify": "1. Put a light but high-volume item into a container with a small `max_volume` and confirm refusal despite weight being under `max_weight`.\n2. Confirm existing scenarios without `volume`/`max_volume` behave identically with zero regressions.\n3. Run `pytest tests/test_carry_equip_invariant.py` and the new volume capacity tests.",
+    "acceptance": [
+      {
+        "text": "Items support an optional `volume` property and containers support an optional `max_volume` property.",
+        "done": false
+      },
+      {
+        "text": "Placing/stowing an item into a container enforces both weight and `max_volume` occupancy, returning a clear refusal when space is exceeded.",
+        "done": false
+      },
+      {
+        "text": "Items and containers without `volume`/`max_volume` remain backwards-compatible with existing scenarios.",
+        "done": false
+      },
+      {
+        "text": "Item Inspector (`static/js/inspector/item-view.ts`) exposes `volume` and container `max_volume` fields.",
+        "done": false
+      }
+    ],
+    "files": [
+      "engine/items/carry_weight.py",
+      "engine/items/place_actions.py",
+      "engine/items/take_drop_actions.py",
+      "static/js/inspector/item-view.ts"
+    ],
+    "custom": {}
+  },
+  "links": {
+    "wiki": [
+      "[[Items & Inventory/Items Overview]]"
+    ],
+    "docs": [],
+    "commits": [],
+    "urls": []
+  },
+  "evidence": [],
+  "invalidation": null
+}

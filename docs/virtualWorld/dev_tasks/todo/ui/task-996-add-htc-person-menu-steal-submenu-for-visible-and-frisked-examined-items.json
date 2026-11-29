@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "id": "task-996",
+  "kind": "task",
+  "number": 996,
+  "title": "Add HTC person-menu Steal submenu for visible and frisked/examined items",
+  "status": "todo",
+  "priority": "medium",
+  "area": "ui",
+  "tags": [
+    "htc",
+    "ui",
+    "steal",
+    "gameplay"
+  ],
+  "created": "2026-11-29",
+  "updated": "2026-11-29",
+  "horizon": "next",
+  "effort": "s",
+  "goal": "",
+  "relations": {
+    "blocks": [],
+    "blocked_by": [],
+    "depends_on": [],
+    "related": [
+      "task-962"
+    ],
+    "parent": null,
+    "children": [],
+    "supersedes": [],
+    "superseded_by": [],
+    "invalidates": [],
+    "invalidated_by": []
+  },
+  "sections": {
+    "what": "Expose a `Steal...` submenu in the Human Turn Composer (HTC) person chip menu (`static/js/agent/turn-scene-view.ts`) populated strictly from items the viewer can actually see on the target (visibly held items, outermost worn gear, and any concealed/pocket items already revealed by `search`/`frisk` or `examine <character>`).",
+    "why": "Today `steal <item> from <npc>` works in the backend (`engine/items/transfer_actions.py:steal_item`) and via typed HTC input, but `buildPersonMenu()` in `static/js/agent/turn-scene-view.ts` deliberately omits `Steal` so human players have no click-menu affordance to steal visibly held or newly discovered items.",
+    "how": "1. Ensure `/api/scene/<char>` (`routes/scene.py` or equivalent scene serializer) includes the viewer-visible stealable items for each co-located person: visibly held items, outermost visible worn items (excluding intrinsic abilities and concealed items), plus any items revealed to this viewer via `search`/`frisk`/`examine`.\n2. In `static/js/agent/turn-scene-view.ts` (`buildPersonMenu`), add a `Steal` submenu when the target has >= 1 visible/discovered stealable item, drafting `steal <item> from <who>` on click.\n3. Preserve strict actor isolation: never leak unsearched pocket items or concealed items that the viewer has not discovered.\n4. Add unit tests verifying that visibly held items appear in the Steal submenu, concealed/unsearched items do not leak, and clicking drafts the valid `steal <item> from <who>` command.",
+    "verify": "1. Open HTC in a room with an NPC holding a visible item (e.g. lantern) and carrying a hidden/unsearched pocket item.\n   - expected: Clicking the NPC chip shows `Steal` -> `lantern` only; the hidden item is not listed.\n2. Run `search <npc>` / `examine <npc>` to reveal a carried item, then reopen the NPC chip menu.\n   - expected: The revealed item now appears under `Steal`.\n3. Click the submenu entry and commit the turn.\n   - expected: Executes `steal <item> from <npc>` through `transfer_actions.py:steal_item`.",
+    "acceptance": [
+      {
+        "text": "HTC person chip menu offers a `Steal` submenu listing only visibly held, outermost visible worn, and viewer-discovered (`search`/`frisk`/`examine`) items on that NPC.",
+        "done": false
+      },
+      {
+        "text": "Unsearched pocket items and concealed items are never leaked into the `Steal` submenu (actor isolation preserved).",
+        "done": false
+      },
+      {
+        "text": "Selecting an item drafts and executes `steal <item> from <npc>` cleanly.",
+        "done": false
+      }
+    ],
+    "files": [
+      "static/js/agent/turn-scene-view.ts",
+      "static/js/agent/human-turn-composer.ts",
+      "engine/items/transfer_actions.py"
+    ],
+    "custom": {}
+  },
+  "links": {
+    "wiki": [
+      "[[Gameplay/Turn Queue & Human Turns]]"
+    ],
+    "docs": [],
+    "commits": [],
+    "urls": []
+  },
+  "evidence": [],
+  "invalidation": null
+}

@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "id": "task-997",
+  "kind": "task",
+  "number": 997,
+  "title": "Add item use_modes for multi-mode items, named tricks, and target-tag skill checks",
+  "status": "todo",
+  "priority": "medium",
+  "area": "items",
+  "tags": [
+    "items",
+    "triggers",
+    "skills",
+    "ui",
+    "authoring"
+  ],
+  "created": "2026-11-29",
+  "updated": "2026-11-29",
+  "horizon": "next",
+  "effort": "l",
+  "goal": "",
+  "relations": {
+    "blocks": [],
+    "blocked_by": [],
+    "depends_on": [],
+    "related": [
+      "task-994"
+    ],
+    "parent": null,
+    "children": [],
+    "supersedes": [],
+    "superseded_by": [],
+    "invalidates": [],
+    "invalidated_by": []
+  },
+  "sections": {
+    "what": "Add an optional declarative `use_modes` list on items so a single physical object can expose multiple named modes/tricks (self-use, target-tag `use_on`, or character-targeted), each with its own optional `skill` + `dc`, cost/acoustics, and pass/fail effects, compiled onto existing `on_use` / `on_use_on` trigger execution without building a second engine.",
+    "why": "Today `use <item>` has only one generic `on_use` path and `item.properties.skill_check` is a single dict per item (`engine/items/use_actions.py:446,894`). Authoring multi-purpose items (e.g. Sammy's skateboard with stand/kickflip/grind-rail/drop-in-ramp, flashlight beam/strobe/SOS, pocket knife whittle/pry/cut-bindings, guitar tune/play/serenade, lockpick pick/jam, medical kit triage/stitch/splint) requires hand-wiring complex trigger trees and manually repeating capabilities in prose so LLMs and humans know they exist.",
+    "how": "1. Define optional `properties.use_modes: List[dict]` schema on items: `{id, label, scope ('self'|'item'|'character'|'area'|'way'), target_tags?: [], skill?: str, dc?: int, energy_cost?: int, on_success: {message, effects}, on_fail?: {message, effects}}`.\n2. Extend `engine/items/use_actions.py` and `routes/action_handlers.py` so `use <item> [<mode>]` and `use <item> on <target> [<mode>]` (or structured JSON `mode` field) resolve a matching `use_mode`, run its skill check if present, and execute its `on_success`/`on_fail` effects via `TriggerSystem`.\n3. Surface available `use_modes` concisely in `static/js/agent/prompt-builder/contextual-actions.ts` / `room-context.ts` and in the HTC item chip submenu (`static/js/agent/turn-scene-view.ts` / `turn-you-strip.ts`) so both LLMs and human players can discover and invoke them.\n4. Add a clean `+ Add Use Mode` editor table in `static/js/inspector/item-view.ts` and `static/js/item-library.ts`.\n5. Author at least one concrete fixture (e.g. Sammy's skateboard with `stand`, `kickflip`, `grind` on `rail`, `drop_in` on `ramp`) plus unit tests covering self-mode, target-tag mode, skill check pass/fail, and fallback to legacy `on_use`/`on_use_on`.",
+    "verify": "1. Author a skateboard item with `use_modes` (`kickflip` Skating DC 14, `grind` on `target_tag: rail` DC 15) and verify both pass and fail skill rolls execute their respective messages and effects.\n2. Verify the prompt and HTC item menu surface the item's modes clearly.\n3. Verify existing items without `use_modes` continue using `on_use`/`on_use_on` with zero regressions.",
+    "acceptance": [
+      {
+        "text": "Items support an optional `use_modes` list supporting self, `target_tag`, and character-targeted modes with per-mode `skill` + `dc` and pass/fail effects.",
+        "done": false
+      },
+      {
+        "text": "`use <item> [<mode>]` and `use <item> on <target> [<mode>]` execute matching `use_modes` via existing `TriggerSystem` effects without duplicating the trigger engine.",
+        "done": false
+      },
+      {
+        "text": "Prompt builder and HTC item menus surface available `use_modes` so both LLMs and humans can discover and invoke them.",
+        "done": false
+      },
+      {
+        "text": "Item Inspector (`item-view.ts`) provides a simple editor for adding/editing `use_modes`.",
+        "done": false
+      },
+      {
+        "text": "Fixture (e.g. Sammy's skateboard) and pytest coverage verify pass/fail rolls and target-tag matching.",
+        "done": false
+      }
+    ],
+    "files": [
+      "engine/items/use_actions.py",
+      "engine/trigger_system.py",
+      "routes/action_handlers.py",
+      "static/js/agent/prompt-builder/contextual-actions.ts",
+      "static/js/agent/turn-scene-view.ts",
+      "static/js/inspector/item-view.ts"
+    ],
+    "custom": {
+      "reference_items": "15 reference item patterns that benefit from use_modes: Skateboard (stand/kickflip/grind-rail/drop-in-ramp), Guitar/Violin (tune/play/serenade), Lockpick Set (pick/jam), Flashlight (beam/strobe/SOS), Rope (tie-off/lasso/bind), Camera/Phone (photo/record/flashlight), Pocket Knife (whittle/pry/cut-bindings/slice), Lighter (light/warm-hands/check-draft), EMF Reader (sweep/pinpoint/tune), Deck of Cards (fidget/solitaire/deal/card-trick), Makeup/Disguise Kit (touch-up/disguise/apply-to-other), Medical Kit (triage/stitch/splint), Spray Paint/Chalk (mark-trail/tag/blind-lens), Whistle/Horn (soft-signal/alarm/call-pack), Magic Wand/Grimoire (channel-light/ward/dispel)."
+    }
+  },
+  "links": {
+    "wiki": [
+      "[[Items & Inventory/Items Overview]]",
+      "[[Rules Engine/Triggers & Effects]]"
+    ],
+    "docs": [],
+    "commits": [],
+    "urls": []
+  },
+  "evidence": [],
+  "invalidation": null
+}

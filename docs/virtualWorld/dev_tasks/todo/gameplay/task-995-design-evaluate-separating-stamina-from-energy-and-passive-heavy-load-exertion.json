@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "id": "task-995",
+  "kind": "task",
+  "number": 995,
+  "title": "Design: Evaluate separating Stamina from Energy and passive heavy-load exertion",
+  "status": "todo",
+  "priority": "low",
+  "area": "gameplay",
+  "tags": [
+    "design",
+    "vitals",
+    "stamina",
+    "encumbrance"
+  ],
+  "created": "2026-11-29",
+  "updated": "2026-11-29",
+  "horizon": "later",
+  "effort": "s",
+  "goal": "",
+  "relations": {
+    "blocks": [],
+    "blocked_by": [],
+    "depends_on": [],
+    "related": [
+      "task-994"
+    ],
+    "parent": null,
+    "children": [],
+    "supersedes": [],
+    "superseded_by": [],
+    "invalidates": [],
+    "invalidated_by": []
+  },
+  "sections": {
+    "what": "Design spike to decide whether VirtualWorld should split short-term physical exertion (`Stamina`) out of circadian sleepiness (`Energy`), or model acute exertion via a lighter mechanism (e.g. a `winded`/`strained` condition or hidden exertion pool), and whether standing/idling under heavy carry weight should passively drain it.",
+    "why": "Today `Energy` in `player.py` handles both long-term sleep debt and acute physical costs (`dash`, `attack`, `climb`, encumbered `move` in `engine/movement.py`). Carrying heavy weight costs extra Energy when moving, but has zero passive drain while standing or holding heavy loads.",
+    "how": "Answer the following open design questions before writing implementation code:\n1. **Full vital vs lightweight exertion/condition:** Does `Stamina` earn a dedicated vital bar in UI + prompts (`vital-thresholds.ts`, `turn-you-strip.ts`, `character-state.ts`), or is a short-lived `winded`/`strained` condition sufficient with less prompt/UI noise?\n2. **Recovery curve:** How fast does acute exertion recover on `wait`, `rest`, or normal walking vs `sleep`? Should low `Energy` (sleep deprivation) cap max `Stamina` or slow recovery?\n3. **Passive heavy-load drain:** At what carry ratio (e.g. >= 75% capacity) should standing/holding heavy weight passively drain Stamina/Energy per tick, and does sitting/setting the load down stop it?\n4. **Action cost split:** Which actions cost Stamina (`dash`, `attack`, `climb`, `swim`, `grapple`, encumbered `move`) vs Energy (time passing, mental strain, staying awake)?\n5. **Backward compatibility:** How do existing scenarios, `background_simulation.py` rest/sleep routines, and `vital_thresholds.ts` migrate cleanly without breaking existing tests?",
+    "verify": "1. Document the chosen design and answers to all 5 questions in `docs/virtualWorld/Characters/Vitals System.md` (or a dedicated design note).\n2. File a concrete implementation task (or close if `winded` condition is chosen and already sufficient).",
+    "acceptance": [
+      {
+        "text": "All 5 design questions (full vital vs condition, recovery curve, passive heavy-load threshold, action cost split, migration) are explicitly decided and documented.",
+        "done": false
+      },
+      {
+        "text": "Decision is recorded in `docs/virtualWorld/Characters/Vitals System.md` and followed up with a concrete implementation card if approved.",
+        "done": false
+      }
+    ],
+    "files": [
+      "player.py",
+      "engine/movement.py",
+      "engine/combat.py",
+      "engine/background_simulation.py",
+      "static/js/agent/vital-thresholds.ts",
+      "docs/virtualWorld/Characters/Vitals System.md"
+    ],
+    "custom": {}
+  },
+  "links": {
+    "wiki": [
+      "[[Characters/Vitals System]]"
+    ],
+    "docs": [],
+    "commits": [],
+    "urls": []
+  },
+  "evidence": [],
+  "invalidation": null
+}
