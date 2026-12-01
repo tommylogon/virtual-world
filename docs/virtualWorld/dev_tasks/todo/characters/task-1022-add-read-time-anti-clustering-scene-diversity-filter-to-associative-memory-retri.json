@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "id": "task-1022",
+  "kind": "task",
+  "number": 1022,
+  "title": "Add read-time anti-clustering scene diversity filter to associative memory retrieval",
+  "status": "todo",
+  "priority": "high",
+  "area": "characters",
+  "tags": [
+    "memory",
+    "retrieval",
+    "anti-clustering"
+  ],
+  "created": "2026-11-30",
+  "updated": "2026-11-30",
+  "horizon": "now",
+  "effort": "S",
+  "goal": "",
+  "relations": {
+    "blocks": [],
+    "blocked_by": [],
+    "depends_on": [],
+    "related": [
+      "task-908",
+      "task-944"
+    ],
+    "parent": null,
+    "children": [],
+    "supersedes": [],
+    "superseded_by": [],
+    "invalidates": [],
+    "invalidated_by": []
+  },
+  "sections": {
+    "what": "Add a read-time anti-clustering (scene diversity) filter to retrieve_associative_memories() in engine/memory_retrieval.py so a single turn or scene cannot flood all associative recall slots with near-identical memories from the same tick window and location.",
+    "why": "Currently retrieve_associative_memories() (engine/memory_retrieval.py:1706-1721) sorts scored_candidates by (score, tick) and slices [:max_results] directly with no diversity penalty. Only write-time dedup (routes/memories.py:688) and exact-text dedup (static/js/agent/prompt-builder/memory-context.ts:664) exist. As measured in docs/virtualWorld/memory_architecture.md (Pass 2 audit), this lets one recent scene monopolize the recall lane and crowd out older relevant associations.",
+    "how": "1. After scored_candidates.sort(...) at engine/memory_retrieval.py:1706 and before building associative_lane at line 1711, replace the raw [:max_results] slice with a greedy diversity selector. 2. Group or penalize candidates that share the same location and fall within a configurable tick window (e.g. scene_window_ticks = 10) of an already-selected memory, keeping the highest-scoring representative per scene cluster first and only backfilling if fewer than max_results distinct clusters qualify above min_score. 3. Expose cluster/diversity penalty info in breakdown when explain=True. 4. Add targeted unit tests in tests/test_memory_retrieval_associative.py.",
+    "verify": "Run python -m pytest tests/test_memory_retrieval_associative.py and verify in Agent Lens that multi-scene memories spread across distinct scenes instead of clumping on one scene.",
+    "acceptance": [
+      {
+        "text": "When 6+ candidates share the same location within the tick window and an older relevant memory also scores above min_score, retrieve_associative_memories() includes the earlier scene memory instead of returning only the single-scene cluster.",
+        "done": false
+      },
+      {
+        "text": "When all qualifying memories belong to one scene, backfill still returns them rather than dropping valid recall.",
+        "done": false
+      },
+      {
+        "text": "explain=True reports diversity/cluster metadata without breaking existing provenance fields.",
+        "done": false
+      },
+      {
+        "text": "python -m pytest tests/test_memory_retrieval_associative.py passes with full output.",
+        "done": false
+      }
+    ],
+    "files": [
+      "engine/memory_retrieval.py",
+      "tests/test_memory_retrieval_associative.py"
+    ],
+    "custom": {
+      "browser_ui": "Home: Left sidebar -> Lens tab -> Agent Lens preview. Availability: Active. Steps: Open a scenario with multiple memories from the same room/tick window plus an earlier relevant memory, select the character in Agent Lens, and confirm recalled associative memories spread across distinct scenes.",
+      "observed_outcome": "Pending implementation.",
+      "predicted_outcome": "Associative recall spreads across distinct scenes/tick windows instead of clumping on a single recent scene.",
+      "provenance": "Verified in engine/memory_retrieval.py:1706-1721 and docs/virtualWorld/memory_architecture.md (Pass 2 audit) during Lumiverse Memory Cortex vs Viwo comparison."
+    }
+  },
+  "links": {
+    "wiki": [
+      "[[Memory System]]"
+    ],
+    "docs": [],
+    "commits": [],
+    "urls": []
+  },
+  "evidence": [],
+  "invalidation": null,
+  "extra": {}
+}

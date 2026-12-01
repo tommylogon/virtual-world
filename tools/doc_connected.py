@@ -19,6 +19,7 @@ idempotent: it replaces the block and never touches a human's prose.
 """
 from __future__ import annotations
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -82,11 +83,37 @@ def features_by_doc() -> dict[str, list[tuple[int, str]]]:
 
 
 def tasks_by_doc() -> dict[str, list[str]]:
-    """doc stem -> [task wikilinks] from the ``wiki:`` key task frontmatter already carries."""
+    """doc stem -> [task wikilinks] from TaskWeave JSON links.wiki or legacy MD wiki: frontmatter."""
     out: dict[str, list[str]] = {}
     if not DEV_TASKS.exists():
         return out
+    seen_stems: set[str] = set()
+    for task in sorted(DEV_TASKS.rglob("*.json")):
+        if task.name.startswith("."):
+            continue
+        try:
+            data = json.loads(task.read_text(encoding="utf-8-sig"))
+        except Exception:
+            continue
+        seen_stems.add(task.stem.lower())
+        wiki_links = (data.get("links") or {}).get("wiki") or []
+        if isinstance(wiki_links, str):
+            wiki_links = [wiki_links]
+        if not wiki_links:
+            continue
+        rel = task.relative_to(VAULT).as_posix()[:-5]  # drop .json
+        label = data.get("id") or task.stem.split("-")[0]
+        for raw in wiki_links:
+            raw_s = str(raw).strip()
+            matches = _LINK_RE.findall(raw_s)
+            if matches:
+                for target, _alias in matches:
+                    out.setdefault(_stem(target), []).append(f"[[{rel}|{label}]]")
+            elif raw_s:
+                out.setdefault(_stem(raw_s), []).append(f"[[{rel}|{label}]]")
     for task in sorted(DEV_TASKS.rglob("*.md")):
+        if task.stem.lower() in seen_stems:
+            continue
         text = task.read_text(encoding="utf-8", errors="replace")
         match = _WIKI_RE.search(text)
         if not match:

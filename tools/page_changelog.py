@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Give every note a real changelog, built from the task cards that name it.
 
-A card's ``wiki:`` frontmatter is the task -> note edge. This tool reads that
-edge across the whole task tree and writes each note a ``## Changelog`` section
-between markers, so a reader of `Movement.md` sees what changed, when, and which
-task did it — without anyone hand-maintaining a list that rots.
+A card's ``wiki:`` frontmatter (or JSON ``links.wiki``) is the task -> note edge.
+This tool reads that edge across the whole task tree and writes each note a
+``## Changelog`` section between markers, so a reader of `Movement.md` sees what
+changed, when, and which task did it - without anyone hand-maintaining a list
+that rots.
 
     python tools/page_changelog.py            # report: which notes would change
     python tools/page_changelog.py --write    # apply
@@ -16,6 +17,7 @@ block. Never hand-edit inside the markers.
 from __future__ import annotations
 
 import argparse
+import json
 import re
 from pathlib import Path
 
@@ -54,7 +56,7 @@ def read_note(p: Path):
     """The note's text, or None if it is not valid UTF-8.
 
     The sweep walks the whole vault, and a handful of older notes carry
-    Windows-1252 bytes. Skipping them is safe — this tool only ever *adds* a
+    Windows-1252 bytes. Skipping them is safe - this tool only ever *adds* a
     marked block, so a note it cannot read is a note it leaves alone.
     """
     try:
@@ -76,10 +78,53 @@ def note_key(p: Path) -> str:
     return str(p).replace("\\", "/").lower()
 
 
+def _strip_wikilink(raw: str) -> str:
+    s = str(raw).strip()
+    if s.startswith("[[") and s.endswith("]]"):
+        s = s[2:-2]
+    return s.strip()
+
+
 def collect() -> dict:
     """note path -> [entry dicts], from every card that names a note."""
     by_note: dict = {}
+    seen_stems: set[str] = set()
+
+    for path in sorted(TASKS.rglob("*.json")):
+        if path.name.startswith("."):
+            continue
+        try:
+            data = json.loads(path.read_text(encoding="utf-8-sig"))
+        except Exception:
+            continue
+        seen_stems.add(path.stem.lower())
+        status = (data.get("status") or "").strip().lower()
+        if not status:
+            rel_parts = path.relative_to(TASKS).parts
+            status = rel_parts[0] if rel_parts else ""
+        if status not in HISTORY:
+            continue
+        wiki_links = (data.get("links") or {}).get("wiki") or []
+        if isinstance(wiki_links, str):
+            wiki_links = [wiki_links]
+        tid = data.get("id") or path.stem
+        title = (data.get("title") or path.stem).strip()
+        filed = (data.get("created") or data.get("updated") or "").strip()
+        for raw_wiki in wiki_links:
+            note = resolve_note(vault_key(_strip_wikilink(raw_wiki)))
+            if note is None:
+                continue
+            by_note.setdefault(note_key(note), []).append({
+                "id": tid,
+                "stem": path.stem,
+                "title": title,
+                "filed": filed,
+                "status": status,
+            })
+
     for path in sorted(TASKS.rglob("*.md")):
+        if path.stem.lower() in seen_stems:
+            continue
         text = read_note(path)
         if text is None:
             continue
@@ -120,7 +165,7 @@ def render(entries: list) -> str:
         "|---|---|---|",
     ]
     for e in rows:
-        when = e["filed"] or "—"
+        when = e["filed"] or "-"
         lines.append(f"| {when} | [[{e['stem']}\\|{e['title']}]] | `{e['status']}` |")
     lines.append(END)
     return "\n".join(lines)
@@ -185,7 +230,7 @@ def main() -> int:
 
     print(f"\n{len(by_note)} note(s) carry a changelog, {changed} changed.")
     if not args.write:
-        print("dry run — pass --write to apply.")
+        print("dry run - pass --write to apply.")
     return 0
 
 

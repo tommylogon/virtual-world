@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Check — and repair — Obsidian ``[[wikilinks]]`` in the notes vault.
+"""Check - and repair - Obsidian ``[[wikilinks]]`` in the notes vault.
 
 A link target resolves the way Obsidian resolves it: either as a vault-relative
 path *without* the ``.md`` extension, or as a bare basename anywhere in the
 vault. So ``[[Items & Inventory/Items Overview]]`` and ``[[Items Overview]]``
 both point at the same note. The forms Obsidian also accepts are handled:
 
-* ``[[Target|alias]]`` — an alias, including ``[[Target\\|alias]]``. The
+* ``[[Target|alias]]`` - an alias, including ``[[Target\\|alias]]``. The
   backslash is how a pipe is escaped inside a markdown table, and it is the
   single most common false "broken link" in this vault.
-* ``[[Target#Heading]]`` and ``[[Target^block]]`` — a sub-target; only ``Target``
+* ``[[Target#Heading]]`` and ``[[Target^block]]`` - a sub-target; only ``Target``
   identifies the note.
 * a trailing ``.md``.
 
@@ -31,7 +31,7 @@ Usage:
     python tools/doc_links.py --fix       # rewrite what can be resolved
     python tools/doc_links.py --orphans [--min-inbound N] [--all-notes]
                                            # the other direction: curated notes
-                                           # nothing links to. Not a gate — an
+                                           # nothing links to. Not a gate - an
                                            # orphan is often a destination.
 
 The vault root is ``docs/virtualWorld``; ``.obsidian/`` is never scanned.
@@ -51,7 +51,7 @@ DEV_TASKS = VAULT / "dev_tasks"
 # [[ ... ]]; the target may contain an escaped pipe, a heading or a block ref.
 WIKILINK_RE = re.compile(r"\[\[([^\[\]]+?)\]\]")
 TASK_RE = re.compile(r"\b(task|bug)[-_](\d+)\b", re.IGNORECASE)
-FILE_RE = re.compile(r"^(task|bug)[-_](\d+)[-_](.*)\.md$", re.IGNORECASE)
+FILE_RE = re.compile(r"^(task|bug)[-_](\d+)[-_](.*)\.(?:md|json)$", re.IGNORECASE)
 
 
 def iter_notes(vault: Path = VAULT) -> List[Path]:
@@ -127,7 +127,7 @@ INLINE_CODE_RE = re.compile(r"`[^`]*`")
 def iter_links(vault: Path = VAULT) -> Iterator[Tuple[Path, int, str]]:
     """Yield (file, 1-based line, raw link body) for every real wikilink.
 
-    Links inside fenced blocks or inline code are not links — Obsidian renders
+    Links inside fenced blocks or inline code are not links - Obsidian renders
     them literally. Mask inline code without changing its length so the match
     offsets still index the original line.
     """
@@ -172,9 +172,21 @@ def task_by_id(vault: Path = VAULT) -> Dict[str, List[Tuple[Path, str]]]:
     deleted), so an id alone is not enough to retarget safely.
     """
     out: Dict[str, List[Tuple[Path, str]]] = defaultdict(list)
-    if not DEV_TASKS.exists():
+    tasks_root = vault / "dev_tasks"
+    if not tasks_root.exists():
+        tasks_root = DEV_TASKS
+    if not tasks_root.exists():
         return out
-    for p in DEV_TASKS.rglob("*.md"):
+    seen_stems = set()
+    for p in sorted(tasks_root.rglob("*.md")):
+        m = FILE_RE.match(p.name)
+        if m:
+            seen_stems.add(p.stem.lower())
+            tid = "%s-%d" % (m.group(1).lower(), int(m.group(2)))
+            out[tid].append((p, _norm_slug(m.group(3))))
+    for p in sorted(tasks_root.rglob("*.json")):
+        if p.name.startswith(".") or p.stem.lower() in seen_stems:
+            continue
         m = FILE_RE.match(p.name)
         if m:
             tid = "%s-%d" % (m.group(1).lower(), int(m.group(2)))
@@ -199,7 +211,7 @@ def _replacement(raw: str, index: Dict[str, Path],
         new = key.rsplit("/", 1)[-1]
     else:
         # 2. A task cited by a stale path. Retarget only when id *and* slug
-        #    agree with exactly one current file — a move preserves the slug,
+        #    agree with exactly one current file - a move preserves the slug,
         #    so a matching slug is proof of identity. A reused id (the task was
         #    deleted, another took the number) must not be retargeted.
         m = TASK_RE.search(key)
@@ -339,7 +351,7 @@ def orphans(vault: Path = VAULT, min_inbound: int = 1,
             curated_only: bool = True) -> List[Tuple[Path, int]]:
     """Notes nothing links to, ordered worst-first (fewest inbound, then name).
 
-    An orphan is not a defect — ``History.md`` and the release notes are
+    An orphan is not a defect - ``History.md`` and the release notes are
     destinations, and a link nobody clicks is still how a reader arrives. This
     is a reading list, not a gate: it is why the vault had 688 notes with zero
     links and nobody could see which of them were supposed to be found.
@@ -422,7 +434,7 @@ def main(argv: Optional[List[str]] = None) -> int:
               f"({len(distinct)} distinct)")
     if args.check:
         if broken:
-            print("Broken wikilinks found — run --report to list them.")
+            print("Broken wikilinks found - run --report to list them.")
             return 1
         print("Wikilink check OK (0 broken).")
     return 0

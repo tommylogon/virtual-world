@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "id": "bug-611",
+  "kind": "bug",
+  "number": 611,
+  "title": "Exclude area and location entity IDs from detect_contradiction to stop same-room false contradiction storms",
+  "status": "todo",
+  "priority": "high",
+  "area": "characters",
+  "tags": [
+    "memory",
+    "contradictions",
+    "dynamics"
+  ],
+  "created": "2026-11-30",
+  "updated": "2026-11-30",
+  "horizon": "now",
+  "effort": "S",
+  "goal": "",
+  "relations": {
+    "blocks": [],
+    "blocked_by": [],
+    "depends_on": [],
+    "related": [
+      "task-689",
+      "task-685"
+    ],
+    "parent": null,
+    "children": [],
+    "supersedes": [],
+    "superseded_by": [],
+    "invalidates": [],
+    "invalidated_by": []
+  },
+  "sections": {
+    "what": "Exclude location/room entity IDs (area_*, loc_*) from the shared-entity match in detect_contradiction() so unrelated chronological events in the same room stop triggering false contradiction links.",
+    "why": "detect_contradiction() (story_memory/core/dynamics.py:432-473, re-exported by engine/memory_dynamics.py:56) checks shared entities at line 454 without excluding room IDs. Because every memory stamped in a room shares its area_* ID, any two memories in the same room with negation asymmetry and 2 shared words link as mutual contradictions and drop confidence by 10%. As documented in docs/virtualWorld/memory_architecture.md:148-152, 405 of 414 contradiction pairs in data/sandbox_autosave.json were false positives caused by shared room IDs.",
+    "how": "1. In detect_contradiction() (story_memory/core/dynamics.py:432-473, re-exported by engine/memory_dynamics.py:56), filter out coarse location prefixes (area_, loc_) when computing new_entities and other_entities for contradiction matching so contradictions require a shared non-location entity (character, item, concept). 2. If a memory only has location IDs and no subject entity, skip structural contradiction linking. 3. Add regression tests in tests/test_memory_dynamics.py.",
+    "verify": "Run python -m pytest tests/test_memory_dynamics.py and confirm in the Mind panel that unrelated same-room memories no longer show false contradiction badges.",
+    "acceptance": [
+      {
+        "text": "Two memories with negation asymmetry and word overlap sharing only area_* / loc_* entity IDs do NOT produce a contradicts link or confidence penalty.",
+        "done": false
+      },
+      {
+        "text": "Two memories with negation asymmetry sharing a character or item entity ID still link symmetrically and reduce older confidence.",
+        "done": false
+      },
+      {
+        "text": "python -m pytest tests/test_memory_dynamics.py passes with full output.",
+        "done": false
+      }
+    ],
+    "files": [
+      "engine/memory_dynamics.py",
+      "tests/test_memory_dynamics.py"
+    ],
+    "custom": {
+      "browser_ui": "Home: Character Inspector -> Mind panel -> Memories tab. Availability: Active. Steps: Open a character with multiple memories created in the same room where one contains negation, and confirm unrelated same-room memories no longer show false contradiction badges.",
+      "observed_outcome": "Pending implementation.",
+      "predicted_outcome": "Same-room chronological memories stop linking as mutual contradictions and stop dropping confidence by 10% per false link.",
+      "provenance": "Verified in story_memory/core/dynamics.py:432-473 (re-exported by engine/memory_dynamics.py:56) and docs/virtualWorld/memory_architecture.md:148-152."
+    }
+  },
+  "links": {
+    "wiki": [
+      "[[Memory Dynamics]]"
+    ],
+    "docs": [],
+    "commits": [],
+    "urls": []
+  },
+  "evidence": [],
+  "invalidation": null,
+  "extra": {}
+}

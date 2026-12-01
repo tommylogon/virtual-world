@@ -9,7 +9,7 @@
   "area": "gameplay",
   "tags": [],
   "created": "",
-  "updated": "2026-11-19",
+  "updated": "2026-11-30",
   "horizon": "",
   "effort": "",
   "goal": "",
@@ -23,7 +23,8 @@
       "task-948",
       "task-949",
       "bug-603",
-      "task-973"
+      "task-973",
+      "task-1022"
     ],
     "parent": null,
     "children": [],

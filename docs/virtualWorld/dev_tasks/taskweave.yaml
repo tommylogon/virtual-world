@@ -77,9 +77,15 @@ sections:
   - verify
   - acceptance
   - files
+  - predicted_outcome
+  - observed_outcome
+  - provenance
   optional: []
   custom:
   - browser_ui
+  - predicted_outcome
+  - observed_outcome
+  - provenance
 rules:
   no_stubs: true
   require_acceptance_for_done: true

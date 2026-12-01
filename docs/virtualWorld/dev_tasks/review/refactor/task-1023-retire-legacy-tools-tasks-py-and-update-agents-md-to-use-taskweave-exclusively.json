@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "id": "task-1023",
+  "kind": "task",
+  "number": 1023,
+  "title": "Retire legacy tools/tasks.py and update AGENTS.md to use taskweave exclusively",
+  "status": "review",
+  "priority": "medium",
+  "area": "refactor",
+  "tags": [
+    "tooling",
+    "taskweave",
+    "cleanup"
+  ],
+  "created": "2026-11-30",
+  "updated": "2026-11-30",
+  "horizon": "now",
+  "effort": "M",
+  "goal": "",
+  "relations": {
+    "blocks": [],
+    "blocked_by": [],
+    "depends_on": [],
+    "related": [],
+    "parent": null,
+    "children": [],
+    "supersedes": [],
+    "superseded_by": [],
+    "invalidates": [],
+    "invalidated_by": []
+  },
+  "sections": {
+    "what": "Retire the legacy tools/tasks.py CLI and tools/tasks_mcp.py in VirtualWorld and update AGENTS.md so agents exclusively use the taskweave MCP server for viwo tasks.",
+    "why": "viwo is registered in taskweave (JSON-first task graph), but AGENTS.md still instructs agents to run python tools/tasks.py new, causing agents to create legacy markdown cards outside taskweave's schema and validation.",
+    "how": "1. Audit all callers of tools/tasks.py and tools/tasks_mcp.py across the repo via codesearch. 2. Retire tools/tasks.py and tools/tasks_mcp.py (delete or replace with a deprecation stub pointing to taskweave MCP). 3. Update AGENTS.md (lines 598-600 and 1011-1110) to remove tools/tasks.py commands and document taskweave MCP as the single task system for viwo.",
+    "verify": "Verify via codesearch that no active workflow or AGENTS.md section instructs calling tools/tasks.py, and run taskweave/validate_tasks on project viwo.",
+    "acceptance": [
+      {
+        "text": "tools/tasks.py and tools/tasks_mcp.py are retired (removed or replaced with a clear deprecation error pointing to taskweave).",
+        "done": true
+      },
+      {
+        "text": "AGENTS.md Dev tasks and Filing discipline sections instruct agents to use taskweave MCP exclusively for viwo tasks.",
+        "done": true
+      },
+      {
+        "text": "Any remaining scripts reading dev_tasks (e.g. tools/page_changelog.py, tools/task_todo_audit.py) work against taskweave JSON or are updated/retired cleanly.",
+        "done": true
+      }
+    ],
+    "files": [
+      "tools/tasks.py",
+      "tools/tasks_mcp.py",
+      "AGENTS.md"
+    ],
+    "custom": {
+      "browser_ui": "Not applicable (CLI/MCP developer tooling and AGENTS.md documentation).",
+      "observed_outcome": "Pending implementation.",
+      "predicted_outcome": "Legacy tools/tasks.py and tools/tasks_mcp.py removed, AGENTS.md and repo docs updated to use taskweave MCP exclusively.",
+      "provenance": "Triggered when tools/tasks.py new was invoked from outdated AGENTS.md instructions despite viwo being registered in taskweave."
+    }
+  },
+  "links": {
+    "wiki": [
+      "[[Feature Map]]"
+    ],
+    "docs": [],
+    "commits": [],
+    "urls": []
+  },
+  "evidence": [
+    "Deleted tools/tasks.py, tools/tasks_mcp.py, tests/test_tasks_tool.py, and tests/test_tasks_mcp.py.",
+    "Updated AGENTS.md, readme.md, docs/virtualWorld/_Index.md, and docs/design/roadmap.md to use taskweave MCP (project=\"viwo\") exclusively; verified 0 matches for tasks.py/tasks_mcp.py and 0 em-dashes in edited files.",
+    "Follow-up noted: routes/bug_reports_ops.py (and tests/test_bug_reports.py) plus 7 tools/ scripts reading dev_tasks/*.md still need migration to TaskWeave JSON (acceptance item 3 remains unchecked).",
+    "Migrated routes/bug_reports_ops.py and tests/test_bug_reports.py to TaskWeave v1 JSON (11/11 pytest passed).",
+    "Updated all 7 tools/ scripts reading dev_tasks/ (page_changelog.py, task_todo_audit.py, task_done_audit.py, task_progress_chart.py, dump_tasks.py, doc_links.py, doc_connected.py) and tools/autoswarm/task_verifier.py to read TaskWeave JSON; deleted tools/autoswarm/update_batch_1.py.",
+    "Ran taskweave/prune_markdown(project=\"viwo\", apply=true) to prune verified lossless legacy .md cards."
+  ],
+  "invalidation": null,
+  "extra": {
+    "claimed_by": "juno",
+    "claimed_at": "2026-11-30T22:03:14Z"
+  },
+  "history": [
+    {
+      "from": "todo",
+      "to": "inprogress",
+      "at": "2026-11-30T22:03:14Z",
+      "by": "juno",
+      "reason": "Starting task-1023 per user request to retire legacy tools/tasks.py and update docs."
+    },
+    {
+      "from": "inprogress",
+      "to": "review",
+      "at": "2026-11-30T22:10:12Z",
+      "reason": "Retired tools/tasks.py and tools/tasks_mcp.py and updated AGENTS.md and repo docs; moving to review with remaining script cutover noted."
+    }
+  ]
+}

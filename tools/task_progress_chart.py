@@ -2,7 +2,7 @@
 """Render task-card status history by area as a self-contained SVG.
 
 Historical points come from weekly Git snapshots of the task tree. The final
-point comes from the working tree and is checked against ``tasks.py status``.
+point comes from the working tree (JSON TaskWeave cards, with legacy MD fallback).
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 TASK_ROOT = REPO_ROOT / "docs" / "virtualWorld" / "dev_tasks"
 TASK_ROOT_REL = TASK_ROOT.relative_to(REPO_ROOT).as_posix()
 DEFAULT_OUTPUT = REPO_ROOT / "docs" / "assets" / "task-status-over-time.svg"
-CARD_NAME = re.compile(r"^(?:task|bug)-\d+-[^/]+\.md$")
+CARD_NAME = re.compile(r"^(?:task|bug)-\d+-[^/]+\.(?:json|md)$")
 STATUSES = ("todo", "inprogress", "review", "done", "cancelled")
 STATUS_LABELS = {
     "todo": "Todo",
@@ -78,10 +78,16 @@ def classify_path(path: str) -> tuple[str, str] | None:
 
 def summarize(paths: list[str]) -> dict[str, Counter]:
     result: dict[str, Counter] = defaultdict(Counter)
+    seen_stems: set[tuple[str, str, str]] = set()
     for path in paths:
         classified = classify_path(path)
         if classified:
             area, status = classified
+            stem = Path(path).stem.lower()
+            key = (status, area, stem)
+            if key in seen_stems:
+                continue
+            seen_stems.add(key)
             result[area][status] += 1
     return dict(result)
 
@@ -97,17 +103,28 @@ def git_snapshot_paths(day: date) -> list[str]:
 
 
 def working_tree_paths() -> list[str]:
+    json_paths = [
+        path.relative_to(TASK_ROOT).as_posix()
+        for path in TASK_ROOT.rglob("*.json")
+        if not path.name.startswith(".")
+    ]
+    if json_paths:
+        return json_paths
     return [path.relative_to(TASK_ROOT).as_posix() for path in TASK_ROOT.rglob("*.md")]
 
 
 def tracker_totals() -> dict:
-    output = subprocess.check_output(
-        [sys.executable, str(REPO_ROOT / "tools" / "tasks.py"), "status", "--json"],
-        cwd=REPO_ROOT,
-        text=True,
-        encoding="utf-8",
-    )
-    return json.loads(output)
+    snapshot = summarize(working_tree_paths())
+    by_status: Counter = Counter()
+    by_area: dict[str, dict[str, int]] = {}
+    for area, counts in snapshot.items():
+        by_area[area] = dict(counts)
+        by_status.update(counts)
+    return {
+        "total": sum(by_status.values()),
+        "by_status": dict(by_status),
+        "by_area": by_area,
+    }
 
 
 def verify_current_snapshot(snapshot: dict[str, Counter], expected: dict) -> None:

@@ -1,4 +1,4 @@
-"""Tests for tools/doc_links.py — the vault [[wikilink]] resolver and repairer.
+"""Tests for tools/doc_links.py - the vault [[wikilink]] resolver and repairer.
 
 The mechanism this proves: how a target resolves (path, escaped-pipe alias,
 basename, ambiguity), that code spans and fences are not links, and that the
@@ -10,7 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from tools import doc_links, tasks
+from tools import doc_links
 
 
 def _note(vault: Path, rel: str, body: str = "") -> Path:
@@ -122,22 +122,6 @@ def test_retarget_links_rewrites_stale_status_folder(tmp_path):
         v, "dev_tasks/todo/items/task-9-x", "task-9-x")
     assert (files, links) == (1, 1)
     assert "[[task-9-x|nine]]" in (v / "Doc.md").read_text(encoding="utf-8")
-
-
-def test_move_rewrites_inbound_links(tmp_path, capsys):
-    # The wiring test: tasks.cmd_move must repair citations, not just relocate.
-    vault = tmp_path / "vault"
-    root = vault / "dev_tasks"
-    src = root / "todo" / "items" / "task-9-x.md"
-    src.parent.mkdir(parents=True, exist_ok=True)
-    src.write_text("---\nstatus: todo\narea: items\n---\n\n# task-9: x\n", encoding="utf-8")
-    _note(vault, "Doc", "[[dev_tasks/todo/items/task-9-x|x]]\n")
-
-    rc = tasks.cmd_move(tasks.argparse.Namespace(
-        root=root, kind="task", id=9, status="done"))
-    assert rc == 0
-    text = (vault / "Doc.md").read_text(encoding="utf-8")
-    assert "[[task-9-x|x]]" in text, text
 
 
 def test_vault_link_check_clean_on_repo_vault():

@@ -76,9 +76,9 @@ The catalogue also marks **Crafting** as wired, but it does not yet have a dedic
 
 ## Task tracker and progress
 
-The task tree is under `docs/virtualWorld/dev_tasks/`. The status folder is authoritative; `review` means pending review, not completed. Counts below come from `python tools/tasks.py status --json` and `python tools/tasks.py list`.
+The task tracker is managed via the `taskweave` MCP server (project alias `viwo`), with legacy markdown cards under `docs/virtualWorld/dev_tasks/`. `review` means pending review, not completed. Query live counts with `taskweave` MCP `project_status` and `list_tasks` on project `viwo`.
 
-There are **1,078 cards** tracked in `docs/virtualWorld/dev_tasks/` (`python tools/tasks.py status --json` on 2026-11-17). **624 are marked done** (57.9% of all cards), **388 are in review** (36.0%), and **23 are todo** (2.1%).
+There are **1,078 cards** tracked as of the 2026-11-17 snapshot (query live totals with `taskweave` MCP `project_status` on project `viwo`). **624 are marked done** (57.9% of all cards), **388 are in review** (36.0%), and **23 are todo** (2.1%).
 
 | Status | Cards | Share |
 |---|---:|---:|
@@ -128,9 +128,9 @@ Open <http://127.0.0.1:4444>. On Windows, `start.bat` starts the app. Configure 
 | Run one targeted Python test file | `python -m pytest tests/test_<name>.py` |
 | Run the JavaScript unit tests | `node tools/unit/run.cjs` |
 | Check front-end modules and gates | `python tools/ts_convert.py check` |
-| Check task status | `python tools/tasks.py status --json` |
+| Check task status | `taskweave` MCP `project_status` (`project="viwo"`) |
 | Regenerate status history chart | `python tools/task_progress_chart.py --as-of YYYY-MM-DD` |
-| List or update dev tasks | `python tools/tasks.py list` |
+| List or update dev tasks | `taskweave` MCP `list_tasks` (`project="viwo"`) |
 | Lint an exported play log | `node tools/log_lint.cjs data/exports/<log>.txt` |
 
 The last measured Python suite baseline is **6,446 passed / 12 failed** on a clean `master` checkout, measured 2026-09-30 at `0a8e829`. The failures are documented in [AGENTS.md](AGENTS.md); `tests/test_tick_time_scaling.py` does not finish. Treat this as a dated snapshot and use targeted tests for routine changes.

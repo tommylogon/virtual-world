@@ -9,7 +9,7 @@
   "area": "characters",
   "tags": [],
   "created": "2026-10-04",
-  "updated": "2026-10-04",
+  "updated": "2026-11-30",
   "horizon": "",
   "effort": "",
   "goal": "",
@@ -23,7 +23,8 @@
       "task-687",
       "task-688",
       "task-690",
-      "task-707"
+      "task-707",
+      "bug-611"
     ],
     "parent": "task-685",
     "children": [],

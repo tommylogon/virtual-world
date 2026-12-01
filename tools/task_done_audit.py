@@ -1,7 +1,7 @@
 """Audit done/review dev-task files for claims the code no longer supports.
 
 Read-only diagnostic (NOT a gate, no hook). It does not decide a task is
-unfinished — it ranks suspicion so a human/subagent pass only has to read the
+unfinished - it ranks suspicion so a human/subagent pass only has to read the
 flagged subset, not all ~700 files.
 
 Signals (strong -> weak):
@@ -83,6 +83,29 @@ def all_task_ids():
 
 
 def parse(path):
+    if path.endswith(".json"):
+        try:
+            with open(path, encoding="utf-8-sig") as fh:
+                data = json.load(fh)
+        except Exception:
+            return "", "", None
+        status = (data.get("status") or "").strip().lower()
+        secs = data.get("sections") or {}
+        parts = [
+            str(data.get("title") or ""),
+            str(secs.get("what") or ""),
+            str(secs.get("why") or ""),
+            str(secs.get("how") or ""),
+            str(secs.get("verify") or ""),
+            " ".join(f"`{f}`" for f in (secs.get("files") or [])),
+        ]
+        custom = secs.get("custom")
+        if isinstance(custom, dict):
+            parts.extend(str(v) for v in custom.values())
+        elif custom:
+            parts.append(str(custom))
+        return "\n".join(parts), status, data
+
     # These files carry mixed encodings (BOM, cp1252 mojibake); never fail on
     # decode, just read what is readable.
     with open(path, encoding="utf-8-sig", errors="replace") as fh:
@@ -93,7 +116,7 @@ def parse(path):
         m = STATUS_RE.search(fm.group(1))
         if m:
             status = m.group(1).strip().strip("\"'").lower()
-    return text, status
+    return text, status, None
 
 
 def folder_of(path):
@@ -107,23 +130,31 @@ NOT_DONE_SECTION = re.compile(
 
 
 def audit_file(path, files, stems, ids):
-    text, status = parse(path)
+    text, status, data = parse(path)
     folder, area = folder_of(path)
     reasons = []
 
     if status and status not in ("done", "cancelled", "superseded") and folder == "done":
-        reasons.append(("status-mismatch", f"frontmatter='{status}' folder='{folder}'"))
+        reasons.append(("status-mismatch", f"status='{status}' folder='{folder}'"))
     if folder == "review" and status == "done":
-        reasons.append(("status-mismatch", "frontmatter='done' folder='review'"))
+        reasons.append(("status-mismatch", "status='done' folder='review'"))
 
-    unchecked = UNCHECKED_RE.findall(text)
-    if unchecked:
-        reasons.append(("unchecked-acceptance", f"{len(unchecked)} unchecked box(es)"))
-
-    if "## Acceptance" in text or "## acceptance" in text:
-        tail = text.split("## Acceptance", 1)[-1]
-        if re.search(r"^\s*[-*]\s*TODO\s*$", tail, re.M | re.I):
+    if data is not None:
+        acc = (data.get("sections") or {}).get("acceptance") or []
+        unchecked_items = [a for a in acc if isinstance(a, dict) and not a.get("done")]
+        if unchecked_items:
+            reasons.append(("unchecked-acceptance", f"{len(unchecked_items)} unchecked box(es)"))
+        if any(isinstance(a, dict) and str(a.get("text") or "").strip().upper() == "TODO" for a in acc):
             reasons.append(("acceptance-todo", "acceptance section still TODO"))
+    else:
+        unchecked = UNCHECKED_RE.findall(text)
+        if unchecked:
+            reasons.append(("unchecked-acceptance", f"{len(unchecked)} unchecked box(es)"))
+
+        if "## Acceptance" in text or "## acceptance" in text:
+            tail = text.split("## Acceptance", 1)[-1]
+            if re.search(r"^\s*[-*]\s*TODO\s*$", tail, re.M | re.I):
+                reasons.append(("acceptance-todo", "acceptance section still TODO"))
 
     for m in SUPERSEDE.finditer(text):
         tid = m.group(2).lower()
@@ -176,19 +207,32 @@ def main():
     statuses = ["done", "review"] if args.status == "both" else [args.status]
 
     results = []
+    scanned_count = 0
     for st in statuses:
         base = os.path.join(TASKS, st)
+        if not os.path.isdir(base):
+            continue
+        seen_stems = set()
+        candidates = []
         for dirpath, _, fnames in os.walk(base):
-            for f in fnames:
-                if not f.endswith(".md"):
+            for f in sorted(fnames):
+                if f.startswith("."):
                     continue
-                path = os.path.join(dirpath, f)
-                _, area = folder_of(path)
-                if args.area and area != args.area:
-                    continue
-                r = audit_file(path, files, stems, ids)
-                if r["reasons"]:
-                    results.append(r)
+                if f.endswith(".json"):
+                    seen_stems.add(os.path.splitext(f)[0].lower())
+                    candidates.append(os.path.join(dirpath, f))
+        for dirpath, _, fnames in os.walk(base):
+            for f in sorted(fnames):
+                if f.endswith(".md") and os.path.splitext(f)[0].lower() not in seen_stems:
+                    candidates.append(os.path.join(dirpath, f))
+        for path in candidates:
+            _, area = folder_of(path)
+            if args.area and area != args.area:
+                continue
+            scanned_count += 1
+            r = audit_file(path, files, stems, ids)
+            if r["reasons"]:
+                results.append(r)
 
     # rank: strong signals first
     weight = {"unchecked-acceptance": 5, "acceptance-todo": 5,
@@ -204,8 +248,8 @@ def main():
         by_area.setdefault(r["folder"] + "/" + r["area"], 0)
         by_area[r["folder"] + "/" + r["area"]] += 1
 
-    print(f"scanned done+review; {len(results)} file(s) flagged "
-          f"(of {sum(1 for d,_,fs in os.walk(TASKS) for f in fs if f.endswith('.md') and ('/done/' in d.replace(chr(92),'/') or '/review/' in d.replace(chr(92),'/')))})\n")
+    print(f"scanned {'+'.join(statuses)}; {len(results)} file(s) flagged "
+          f"(of {scanned_count})\n")
     print("flagged by folder/area:")
     for k in sorted(by_area):
         print(f"  {k:<28} {by_area[k]}")

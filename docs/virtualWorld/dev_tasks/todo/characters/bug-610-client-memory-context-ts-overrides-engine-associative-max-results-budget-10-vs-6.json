@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "id": "bug-610",
+  "kind": "bug",
+  "number": 610,
+  "title": "Client memory-context.ts overrides engine associative max_results budget (10 vs 6)",
+  "status": "todo",
+  "priority": "high",
+  "area": "characters",
+  "tags": [
+    "memory",
+    "retrieval",
+    "budget"
+  ],
+  "created": "2026-11-30",
+  "updated": "2026-11-30",
+  "horizon": "now",
+  "effort": "S",
+  "goal": "",
+  "relations": {
+    "blocks": [],
+    "blocked_by": [],
+    "depends_on": [],
+    "related": [
+      "task-908"
+    ],
+    "parent": null,
+    "children": [],
+    "supersedes": [],
+    "superseded_by": [],
+    "invalidates": [],
+    "invalidated_by": []
+  },
+  "sections": {
+    "what": "Align static/js/agent/prompt-builder/memory-context.ts with the engine's associative lane budget (max_results = 6 in engine/memory_retrieval.py:1581) instead of hard-coding max_results: 10 and MAX_RECALL = 10.",
+    "why": "engine/memory_retrieval.py:1581 defines max_results: int = 6 for Associative 3.0 retrieval, but static/js/agent/prompt-builder/memory-context.ts:540 passes max_results: 10 and line 678 caps MAX_RECALL = 10. As recorded in docs/virtualWorld/memory_architecture.md:144-147, this client override flooded the associative recall lane on 39 of 60 turns in the Millwood export.",
+    "how": "1. Update static/js/agent/prompt-builder/memory-context.ts:540 to pass max_results: 6 (or omit it so the engine default of 6 governs) for strategy !== 'legacy'. 2. Align MAX_RECALL at static/js/agent/prompt-builder/memory-context.ts:678 to 6 for associative mode. 3. Rebuild TypeScript and run python tools/ts_convert.py check.",
+    "verify": "Run python tools/ts_convert.py check and confirm in Agent Lens that associative recall respects the 6-memory budget instead of flooding to 10.",
+    "acceptance": [
+      {
+        "text": "buildMemoryContext() requests at most 6 associative memories from /api/players/<name>/memories/retrieve under default associative strategy.",
+        "done": false
+      },
+      {
+        "text": "MAX_RECALL does not widen the associative lane beyond 6 (plus the dedicated beliefs/open_questions lanes).",
+        "done": false
+      },
+      {
+        "text": "python tools/ts_convert.py check passes cleanly.",
+        "done": false
+      }
+    ],
+    "files": [
+      "static/js/agent/prompt-builder/memory-context.ts",
+      "engine/memory_retrieval.py"
+    ],
+    "custom": {
+      "browser_ui": "Home: Left sidebar -> Lens tab -> Agent Lens preview. Availability: Active. Steps: Open a character with 10+ matching memories in Agent Lens and confirm associative recall respects the 6-memory budget instead of flooding to 10.",
+      "observed_outcome": "Pending implementation.",
+      "predicted_outcome": "Associative recall lane stays bounded at 6 memories per turn as designed in engine/memory_retrieval.py:1581.",
+      "provenance": "Verified in static/js/agent/prompt-builder/memory-context.ts:540,678 and docs/virtualWorld/memory_architecture.md:144-147."
+    }
+  },
+  "links": {
+    "wiki": [
+      "[[Memory System]]"
+    ],
+    "docs": [],
+    "commits": [],
+    "urls": []
+  },
+  "evidence": [],
+  "invalidation": null,
+  "extra": {}
+}

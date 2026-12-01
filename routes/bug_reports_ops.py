@@ -1,20 +1,19 @@
-"""Bug reports filed from the running app become real dev-task files.
+"""Bug reports filed from the running app become real TaskWeave JSON task cards.
 
 @module bug_reports_ops
-@contributes the /api/bugs/report handler: turns a report into a bug task file plus its screenshot
-@relates tools/tasks.py for id allocation and slugging; routes/docs_ops.py for why the image lives under static/
-@docs none — the module docstring below is the contract
+@contributes the /api/bugs/report handler: turns a report into a bug task JSON file plus its screenshot
+@relates routes/docs_ops.py for why the image lives under static/
+@docs none - the module docstring below is the contract
 
 A report arrives as ``multipart/form-data`` (the same shape the node-image upload
-already uses) and is turned into ``docs/virtualWorld/dev_tasks/todo/<area>/bug-N-<slug>.md``
+already uses) and is turned into ``docs/virtualWorld/dev_tasks/todo/<area>/bug-N-<slug>.json``
 plus, when a screenshot came with it, a PNG under ``static/images/bug-reports/``.
 
 Three decisions worth stating, because they are not the obvious ones:
 
-* **Ids come from `tools/tasks.py`, not from a counter here.** The task tree is the
-  source of truth for ids, and the tool already owns allocation (`next_id`), slugging
-  (`slugify`) and the file template. A second allocator would drift from it and
-  produce ids the tool then rejects.
+* **Ids are allocated by scanning the dev_tasks tree.** Both ``.json`` and legacy
+  ``.md`` files matching ``bug-<N>-*`` are scanned so numbering never collides with
+  existing cards.
 * **The file is created with an exclusive create (``open('x')``), not
   ``write_text`` + exists check.** ``next_id`` is ``max(existing) + 1``, so two reports
   filed in the same instant pick the same number; the exclusive create is what makes
@@ -31,11 +30,11 @@ tree and the real ``static/``.
 
 from __future__ import annotations
 
-import argparse
 import datetime as _dt
 import json
 import os
-import sys
+import re
+import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -47,13 +46,6 @@ except ImportError:  # pragma: no cover - werkzeug ships with flask
     secure_filename = None  # type: ignore[assignment]
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
-if str(_REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(_REPO_ROOT))
-
-try:
-    from tools import tasks as dev_tasks
-except ImportError:  # pragma: no cover - namespace package fallback
-    import tasks as dev_tasks  # type: ignore[no-redef]
 
 
 # ── limits ────────────────────────────────────────────────────────────────────
@@ -64,8 +56,7 @@ MAX_SCREENSHOT_BYTES = 8 * 1024 * 1024
 
 ALLOWED_IMAGE_EXTENSIONS = {'png', 'jpg', 'jpeg', 'webp', 'gif'}
 
-#: Frontmatter `area:` must be one of these or `tools/tasks.py validate` complains
-#: about a directory it does not recognise. Mirrors the tool's own list.
+#: Area must be one of the recognised dev_tasks subdirectories.
 AREAS = ('bugs', 'characters', 'conditions', 'docs', 'gameplay', 'graph', 'items',
          'library', 'refactor', 'testing', 'triggers', 'ui', 'world')
 
@@ -76,6 +67,34 @@ MAX_ELEMENTS = 12
 
 def _error(message: str, status: int = 400):
     return jsonify({'status': 'error', 'error': message}), status
+
+
+# ── task-tree helpers ─────────────────────────────────────────────────────────
+
+def default_tasks_root() -> Path:
+    """Default location of the TaskWeave dev_tasks tree."""
+    return _REPO_ROOT / 'docs' / 'virtualWorld' / 'dev_tasks'
+
+
+def slugify(text: str) -> str:
+    """Turn a title into a lowercase ASCII filename slug."""
+    slug = re.sub(r'[^a-z0-9]+', '-', (text or '').lower()).strip('-')
+    return slug
+
+
+def next_id(root: Path, kind: str = 'bug') -> int:
+    """Return max(existing <kind>-<N>-* ids) + 1 across .json and .md files under root."""
+    if not root.exists():
+        return 1
+    pattern = re.compile(rf'^{re.escape(kind)}-(\d+)-.*\.(?:json|md)$', re.IGNORECASE)
+    highest = 0
+    for path in root.rglob('*'):
+        if not path.is_file():
+            continue
+        match = pattern.match(path.name)
+        if match:
+            highest = max(highest, int(match.group(1)))
+    return highest + 1
 
 
 # ── helpers ───────────────────────────────────────────────────────────────────
@@ -119,108 +138,139 @@ def _derive_title(message: str, fallback: str = 'Untitled report') -> str:
     return fallback
 
 
-def _fence(text: str, language: str = '') -> str:
-    """Wrap in a fence long enough that the content cannot close it early."""
-    longest = 0
-    run = 0
-    for char in text:
-        run = run + 1 if char == '`' else 0
-        longest = max(longest, run)
-    ticks = '`' * max(3, longest + 1)
-    return f"{ticks}{language}\n{text}\n{ticks}\n"
-
-
-def _element_section(index: int, element: Dict[str, Any]) -> str:
-    """One picked DOM element as a markdown block an agent can act on."""
-    selector = element.get('selector') or '(no selector)'
-    lines = [f"#### {index}. `{selector}`", '']
-    summary = element.get('summary')
-    if summary:
-        lines.append(f"- {summary}")
-    rect = element.get('rect')
-    if isinstance(rect, dict):
-        lines.append(
-            "- rect: x={x} y={y} w={w} h={h}".format(
-                x=rect.get('x'), y=rect.get('y'),
-                w=rect.get('width'), h=rect.get('height')))
+def _sanitize_element(element: Dict[str, Any]) -> Dict[str, Any]:
+    """Normalize one picked DOM element for structured JSON storage."""
+    sanitized: Dict[str, Any] = {
+        'selector': element.get('selector') or '(no selector)',
+    }
+    if element.get('summary'):
+        sanitized['summary'] = str(element['summary'])
+    if isinstance(element.get('rect'), dict):
+        rect = element['rect']
+        sanitized['rect'] = {
+            'x': rect.get('x'),
+            'y': rect.get('y'),
+            'width': rect.get('width'),
+            'height': rect.get('height'),
+        }
     ancestors = element.get('ancestors')
     if isinstance(ancestors, list) and ancestors:
-        lines.append("- ancestors: " + " > ".join(str(a) for a in ancestors[:8]))
+        sanitized['ancestors'] = [str(a) for a in ancestors[:8]]
     computed = element.get('computed')
     if isinstance(computed, dict) and computed:
-        pairs = ", ".join(f"{k}: {v}" for k, v in list(computed.items())[:24])
-        lines.append(f"- computed: {pairs}")
+        sanitized['computed'] = dict(list(computed.items())[:24])
     own_text = element.get('text')
     if own_text:
-        lines += ["", "Visible text:", "", _fence(str(own_text)[:500])]
+        sanitized['text'] = str(own_text)[:500]
     html = element.get('outerHTML')
     if html:
-        lines += ["", "Markup:", "", _fence(str(html)[:MAX_ELEMENT_HTML_CHARS], 'html')]
-    return "\n".join(lines) + "\n"
+        sanitized['outerHTML'] = str(html)[:MAX_ELEMENT_HTML_CHARS]
+    return sanitized
 
 
-def _evidence_block(context: Dict[str, Any], elements: List[Dict[str, Any]],
-                    image_path: Optional[Path], task_dir: Path) -> str:
-    lines = ["## Evidence", ""]
-    if image_path is not None:
-        lines += [f"![screenshot]({_relative_link(image_path, task_dir)})", ""]
-    if context:
-        lines += ["App state at capture:", "", _fence(json.dumps(context, indent=2, default=str), 'json')]
-    if elements:
-        lines += ["", "### Picked elements", ""]
-        for i, element in enumerate(elements[:MAX_ELEMENTS], start=1):
-            lines.append(_element_section(i, element))
-    if not image_path and not context and not elements:
-        lines.append("_No evidence was attached._")
-    return "\n".join(lines) + "\n"
-
-
-def _render_bug_file(num: int, title: str, area: str, message: str,
-                     context: Dict[str, Any], elements: List[Dict[str, Any]],
-                     image_path: Optional[Path], task_dir: Path) -> str:
-    """The task file. Frontmatter and heading shape match ``tools/tasks.py new``."""
+def _build_bug_card(num: int, title: str, area: str, message: str,
+                    context: Dict[str, Any], elements: List[Dict[str, Any]],
+                    image_path: Optional[Path], task_dir: Path) -> Dict[str, Any]:
+    """Build a TaskWeave schema v1 JSON bug card."""
     filed = _dt.date.today().isoformat()
-    return (
-        "---\n"
-        "type: bug\n"
-        "status: todo\n"
-        f"area: {area}\n"
-        "priority: medium\n"
-        "---\n"
-        "\n"
-        f"# bug-{num}: {title}\n"
-        "\n"
-        f"**Filed:** {filed} (in-app report)\n"
-        "**Related:** \n"
-        "\n"
-        "## Goal\n"
-        "\n"
-        f"{message}\n"
-        "\n"
-        "## Acceptance\n"
-        "\n"
-        "- TODO\n"
-        "\n"
-        + _evidence_block(context, elements, image_path, task_dir)
-    )
+    evidence: List[Dict[str, Any]] = []
+    urls: List[str] = []
+
+    if image_path is not None:
+        evidence.append({
+            'kind': 'screenshot',
+            'path': _relative_link(image_path, task_dir),
+        })
+
+    if context:
+        url = context.get('url')
+        if isinstance(url, str) and url.strip():
+            urls.append(url.strip())
+        evidence.append({
+            'kind': 'app_context',
+            'data': context,
+        })
+
+    if elements:
+        evidence.append({
+            'kind': 'picked_elements',
+            'items': [_sanitize_element(el) for el in elements[:MAX_ELEMENTS]],
+        })
+
+    return {
+        'schema_version': 1,
+        'id': f'bug-{num}',
+        'kind': 'bug',
+        'number': num,
+        'title': title,
+        'status': 'todo',
+        'priority': 'medium',
+        'area': area,
+        'tags': ['in-app-report'],
+        'created': filed,
+        'updated': filed,
+        'horizon': '',
+        'effort': '',
+        'goal': message,
+        'relations': {
+            'blocks': [],
+            'blocked_by': [],
+            'depends_on': [],
+            'related': [],
+            'parent': None,
+            'children': [],
+            'supersedes': [],
+            'superseded_by': [],
+            'invalidates': [],
+            'invalidated_by': [],
+        },
+        'sections': {
+            'what': message,
+            'why': '',
+            'how': '',
+            'verify': '',
+            'acceptance': [],
+            'files': [],
+            'custom': {},
+        },
+        'links': {
+            'wiki': [],
+            'docs': [],
+            'commits': [],
+            'urls': urls,
+        },
+        'evidence': evidence,
+        'invalidation': None,
+        'extra': {
+            'source': 'in-app-report',
+        },
+        'history': [
+            {
+                'at': filed,
+                'event': 'created',
+                'note': 'Filed via /api/bugs/report',
+            }
+        ],
+    }
 
 
 def _create_task_file(root: Path, area: str, title: str, message: str,
                       context: Dict[str, Any], elements: List[Dict[str, Any]],
                       image_path: Optional[Path], attempts: int = 8) -> Tuple[int, Path]:
-    """Allocate the next bug id and create its file, retrying on a lost race.
+    """Allocate the next bug id and create its JSON file, retrying on a lost race.
 
     ``next_id`` is derived from the tree, so two simultaneous reports collide by
     construction. The exclusive create below is what turns that collision into a
     retry rather than an overwrite.
     """
-    slug = dev_tasks.slugify(title)[:80] or 'untitled'
+    slug = slugify(title)[:80] or 'untitled'
     last_error: Optional[Exception] = None
     for _ in range(attempts):
-        num = dev_tasks.next_id(root, 'bug')
-        path = root / 'todo' / area / f"bug-{num}-{slug}.md"
-        body = _render_bug_file(num, title, area, message, context, elements,
-                                image_path, path.parent)
+        num = next_id(root, 'bug')
+        path = root / 'todo' / area / f"bug-{num}-{slug}.json"
+        card = _build_bug_card(
+            num, title, area, message, context, elements, image_path, path.parent)
+        body = json.dumps(card, indent=2, ensure_ascii=False) + "\n"
         try:
             path.parent.mkdir(parents=True, exist_ok=True)
             with path.open('x', encoding='utf-8', newline='\n') as handle:
@@ -243,7 +293,6 @@ def _save_screenshot(app, upload, slug: str) -> Optional[Path]:
         app.config.get('BUG_REPORT_IMAGES_DIR')
         or (Path(app.root_path) / 'static' / 'images' / 'bug-reports'))
     images_dir.mkdir(parents=True, exist_ok=True)
-    import time
     base = secure_filename(f"{slug}-bug") if secure_filename else slug
     filename = f"{base or 'bug'}-{int(time.time() * 1000)}.{ext}"
     path = images_dir / filename
@@ -278,7 +327,7 @@ def _load_json(raw: Optional[str]) -> Any:
 # ── handler ───────────────────────────────────────────────────────────────────
 
 def handle_bug_report(app):
-    """POST /api/bugs/report — write a bug task file, return its id and path."""
+    """POST /api/bugs/report - write a bug task JSON file, return its id and path."""
     message = _clean_text(request.form.get('message'), MAX_MESSAGE_CHARS)
     if not message:
         return _error('A description is required.')
@@ -299,13 +348,13 @@ def handle_bug_report(app):
     image_url: Optional[str] = None
     upload = request.files.get('screenshot')
     try:
-        image_path = _save_screenshot(app, upload, dev_tasks.slugify(title))
+        image_path = _save_screenshot(app, upload, slugify(title))
     except ValueError as exc:
         return _error(str(exc))
     except OSError as exc:
         return _error(f"Could not save the screenshot: {exc}", 500)
     if image_path is not None:
-        # Only claim a URL when the file really is under the app's static dir —
+        # Only claim a URL when the file really is under the app's static dir -
         # a hardcoded prefix would hand back a link that 404s.
         static_root = Path(app.root_path) / 'static'
         try:
@@ -314,7 +363,7 @@ def handle_bug_report(app):
         except ValueError:
             image_url = None
 
-    root = Path(app.config.get('DEV_TASKS_ROOT') or dev_tasks.default_root())
+    root = Path(app.config.get('DEV_TASKS_ROOT') or default_tasks_root())
     try:
         num, path = _create_task_file(
             root, area, title, message, context, elements, image_path)

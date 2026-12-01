@@ -196,7 +196,7 @@ This is the Obsidian vault for **VirtualWorld** — a Flask + JS text-based game
 - **Tests**: `python -m pytest -q` — baseline is ~3,239 passing with ~60 known pre-existing failures (see `AGENTS.md`); targeted run: `python -m pytest tests/test_<name>.py -q`
 - **JS lint / typecheck**: `npm run lint` · `npm run typecheck`
 - **Export-log lint**: `node tools/log_lint.cjs data/exports/<log>.txt` (or `npm run loglint -- <path>`)
-- **Dev tasks**: `python tools/tasks.py list` · `python tools/tasks.py validate`
+- **Dev tasks**: `taskweave` MCP `list_tasks` · `validate_tasks` (`project="viwo"`)
 - **Code search**: `python tools/codesearch.py "query"` · `python tools/codesearch.py serve` (`http://127.0.0.1:5002`) · `python tools/codesearch.py mcp`
 
 *Last updated: 2026-10-05*

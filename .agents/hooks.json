@@ -1,0 +1,31 @@
+{
+  "viwo-workflow": {
+    "enabled": true,
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python hooks/viwo_hook.py",
+        "timeout": 10
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "edit_file|write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python hooks/viwo_hook.py",
+            "timeout": 25
+          }
+        ]
+      }
+    ],
+    "PostInvocation": [
+      {
+        "type": "command",
+        "command": "python hooks/viwo_hook.py",
+        "timeout": 10
+      }
+    ]
+  }
+}

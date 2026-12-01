@@ -10,8 +10,10 @@ Zero em-dashes anywhere in this file.
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -19,21 +21,10 @@ from pathlib import Path
 from typing import Dict, Any, List, Optional, Tuple
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+DEV_TASKS_ROOT = REPO_ROOT / "docs" / "virtualWorld" / "dev_tasks"
 
 
-def parse_card(path: Path) -> Dict[str, Any]:
-    text = path.read_text(encoding="utf-8")
-    card_id = path.stem.split("-")[0] + "-" + path.stem.split("-")[1]
-
-    checked = re.findall(r"- \[[xX]\]", text)
-    unchecked = re.findall(r"- \[ \]", text)
-
-    steps_section = ""
-    pos = text.find("## Steps to verify")
-    if pos != -1:
-        end_pos = text.find("## ", pos + 10)
-        steps_section = text[pos:end_pos] if end_pos != -1 else text[pos:]
-
+def _extract_test_commands(text: str, steps_section: str = "") -> List[str]:
     candidate_lines = steps_section.splitlines() if steps_section else text.splitlines()
     test_commands = []
     for line in candidate_lines:
@@ -59,6 +50,49 @@ def parse_card(path: Path) -> Dict[str, Any]:
     deduped = list(dict.fromkeys(test_commands))
     if any(c.startswith("node tools/unit/run.cjs tools/unit/") for c in deduped):
         deduped = [c for c in deduped if c != "node tools/unit/run.cjs"]
+    return deduped
+
+
+def parse_card(path: Path) -> Dict[str, Any]:
+    if path.suffix.lower() == ".json":
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
+        card_id = data.get("id") or "-".join(path.stem.split("-")[:2])
+        sections = data.get("sections") or {}
+        acceptance = sections.get("acceptance") or []
+        checked_count = sum(1 for a in acceptance if isinstance(a, dict) and a.get("done"))
+        unchecked_count = sum(1 for a in acceptance if isinstance(a, dict) and not a.get("done"))
+        verify_text = str(sections.get("verify") or "")
+        all_text = "\n".join([
+            str(sections.get("what") or ""),
+            str(sections.get("why") or ""),
+            str(sections.get("how") or ""),
+            verify_text,
+            " ".join(str(f) for f in (sections.get("files") or [])),
+        ])
+        deduped = _extract_test_commands(all_text, verify_text)
+        return {
+            "path": path,
+            "name": path.name,
+            "card_id": card_id,
+            "checked_count": checked_count,
+            "unchecked_count": unchecked_count,
+            "all_checked": checked_count > 0 and unchecked_count == 0,
+            "test_commands": deduped,
+        }
+
+    text = path.read_text(encoding="utf-8", errors="replace")
+    card_id = path.stem.split("-")[0] + "-" + path.stem.split("-")[1]
+
+    checked = re.findall(r"- \[[xX]\]", text)
+    unchecked = re.findall(r"- \[ \]", text)
+
+    steps_section = ""
+    pos = text.find("## Steps to verify")
+    if pos != -1:
+        end_pos = text.find("## ", pos + 10)
+        steps_section = text[pos:end_pos] if end_pos != -1 else text[pos:]
+
+    deduped = _extract_test_commands(text, steps_section)
 
     return {
         "path": path,
@@ -143,7 +177,9 @@ def generate_dossier(dir_path: Path, limit: int = 15) -> List[Dict[str, Any]]:
     print(f" Policy: Read-Only Verification (No files moved)")
     print(f"=======================================================\n")
 
-    cards = sorted(dir_path.glob("*.md"))
+    cards = [p for p in sorted(dir_path.glob("*.json")) if not p.name.startswith(".")]
+    if not cards:
+        cards = sorted(dir_path.glob("*.md"))
     results = []
     processed = 0
 
@@ -174,19 +210,36 @@ def generate_dossier(dir_path: Path, limit: int = 15) -> List[Dict[str, Any]]:
 
 
 def sign_off_cards(card_ids: List[str]) -> None:
-    """Manually move specifically approved cards to done."""
+    """Manually move specifically approved JSON cards to done."""
     print(f"\n[SIGN-OFF] Moving {len(card_ids)} approved cards to done...")
     for cid in card_ids:
-        parts = cid.split("-")
-        if len(parts) >= 2:
-            kind = parts[0]
-            num = parts[1]
-            cmd = f"python tools/tasks.py move --id {num} --kind {kind} --status done"
-            res = subprocess.run(cmd, shell=True, cwd=str(REPO_ROOT), stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-            if res.returncode == 0:
-                print(f"  [MOVED] {cid} -> done")
-            else:
-                print(f"  [ERROR] {cid}: {res.stderr.strip() or res.stdout.strip()}")
+        cid_lower = cid.strip().lower()
+        matches = [
+            p for p in DEV_TASKS_ROOT.rglob("*.json")
+            if not p.name.startswith(".") and (
+                p.stem.lower() == cid_lower or p.stem.lower().startswith(cid_lower + "-")
+            )
+        ]
+        if not matches:
+            print(f"  [ERROR] {cid}: no matching JSON card found under {DEV_TASKS_ROOT}")
+            continue
+        if len(matches) > 1:
+            print(f"  [ERROR] {cid}: multiple matching cards: {[m.name for m in matches]}")
+            continue
+        src = matches[0]
+        try:
+            data = json.loads(src.read_text(encoding="utf-8-sig"))
+            data["status"] = "done"
+            area = (data.get("area") or "").strip()
+            dest_dir = DEV_TASKS_ROOT / "done" / area if area else DEV_TASKS_ROOT / "done"
+            dest_dir.mkdir(parents=True, exist_ok=True)
+            dest = dest_dir / src.name
+            src.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            if src.resolve() != dest.resolve():
+                shutil.move(str(src), str(dest))
+            print(f"  [MOVED] {cid} -> {dest.relative_to(REPO_ROOT).as_posix()}")
+        except Exception as exc:
+            print(f"  [ERROR] {cid}: {exc}")
 
 
 if __name__ == "__main__":

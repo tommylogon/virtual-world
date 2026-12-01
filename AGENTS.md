@@ -595,9 +595,9 @@ backlog lie about its own size.
 
 - **Verify before filing.** A finding names the interaction or measurement that
   produced it.
-- **Never file placeholders or TODO stubs.** `tools/tasks.py new` enforces this at creation time: every card must have complete `what`, `why`, `how`, `acceptance`, `files`, and `browser_ui` sections. A creation containing `TODO`, `TBD`, or empty sections exits 1 unless `--allow-stubs` is explicitly passed.
-- **Pass structured task data via JSON.** The cleanest way to create tasks without bash/powershell quoting pitfalls is `python tools/tasks.py new --area <area> --title "<title>" --wiki "<note>" --json @task.json` (or inline JSON). Supply sections (`what`, `why`, `how`, `acceptance`, `files`), `browser_ui` (`home`, `availability`, `steps` or `reason` + `alt_steps`), and `linked` task relations.
-- **Linked tasks must exist.** Task references (`related`, `blocks`, `blocked_by`, `depends_on`, `supersedes`, `parent`, `children`) are verified against the real `dev_tasks` tree on creation. Referencing a nonexistent task ID fails creation immediately.
+- **Never file placeholders or TODO stubs.** `taskweave` MCP `create_task` (on `project="viwo"`) enforces structured card quality: every card must have complete `what`, `why`, `how`, `acceptance`, `files`, and `browser_ui` fields. Do not file cards containing `TODO`, `TBD`, or empty sections.
+- **Pass structured task data via `taskweave` MCP.** Use `create_task(project="viwo", ...)` to pass structured JSON fields directly without shell quoting pitfalls: supply `what`, `why`, `how`, `acceptance`, `files`, `custom` (e.g. `browser_ui` with `home`, `availability`, `steps` or `reason` + `alt_steps`), and `relations` (`related`, `blocks`, `blocked_by`, `depends_on`, `supersedes`, `parent`, `children`).
+- **Linked tasks must exist.** Task references (`related`, `blocks`, `blocked_by`, `depends_on`, `supersedes`, `parent`, `children`) are verified against the real `viwo` task store on creation or via `link_tasks`. Referencing a nonexistent task ID fails immediately.
 - **Retract in place, and say why.** Move the task to `cancelled` and append what
   disproved it. Don't delete it, don't quietly leave it.
 - **Retracting is a success.** Four of eight audit findings were retracted. What
@@ -1010,76 +1010,61 @@ Compare-Object (Get-Content baseline.txt | ? { $_ -like 'FAILED*' } | Sort-Objec
 
 ## Dev tasks (todo / inprogress / review / done / cancelled)
 
-Files live under `docs/virtualWorld/dev_tasks/<status>/<area>/` as
-`task-NNN-slug.md` / `bug-NN-slug.md`. The **folder is authoritative** for
-status; `status:` frontmatter is advisory.
+Task cards are managed exclusively through the **`taskweave` MCP server** using
+project alias `project="viwo"` (backed by the project's JSON task store). Do not
+hand-number, hand-move, or hand-edit task files directly.
 
-Do not hand-number, hand-move or hand-check these. Use the helper:
+Use the `taskweave` MCP tools (all targeting `project="viwo"`):
 
-```
-python tools/tasks.py next-id [--kind task|bug]
-python tools/tasks.py new --area <area> --title "..." [--kind task|bug] [--priority medium] [--status todo] [--related "..."] [--goal "..."] [--json @file]
-python tools/tasks.py move --id N [--kind task|bug] --status review
-python tools/tasks.py set --id N [--priority high] [--horizon now] [--section acceptance --value "..."]
-python tools/tasks.py list [--status ...] [--area ...] [--kind ...]
-python tools/tasks.py validate [--schema]
-python tools/tasks.py status [--json]
-python tools/tasks.py roadmap [--out PATH]
-python tools/tasks.py graph [--json]
-python tools/tasks.py next [--limit N] [--json]
-python tools/tasks.py backfill [--status ...] [--content] [--write]   # canonical-schema gap; --content drafts with the local LLM
-python tools/tasks.py link-deps [--status ...] [--write]   # dependency frontmatter -> [[wikilinks]] in each card
-python tools/tasks.py index [--clear]   # derived cache; only after an external tool rewrote many files
-```
+- `list_tasks` - filter tasks by status, area, kind, priority, or tags
+- `get_task` - read a single task card's full structured fields
+- `create_task` - create a new `task` or `bug` card with structured fields
+- `start_task` - claim a task and move it to `inprogress`
+- `update_task` - edit fields, progress notes, or verification steps
+- `move_task` - transition a card's status (`todo`, `inprogress`, `review`, `done`, `cancelled`)
+- `complete_task` - mark a task completed with resolution notes
+- `link_tasks` - add or update dependency relations (`blocks`, `blocked_by`, `depends_on`, `related`, `supersedes`, `parent`, `children`)
+- `validate_tasks` - check schema integrity and dangling dependency references
+- `project_status` - summary counts by status and area
+- `next_tasks` - rank open cards whose predecessors are all terminal
+- `task_graph` - build the dependency DAG, cycles, and critical path
+- `get_roadmap` - bucket open cards into Now / Next / Later horizons
+- `find_similar_tasks` - search for duplicate or overlapping cards before filing
 
-**Computed views.** `status`, `roadmap`, `graph` and `next` are derived, so
-regenerate them freely and never hand-maintain a card list. `graph` builds the
-dependency DAG from `blocked_by` / `depends_on` / `parent` (precede) and
-`blocks` / `children` (succeed) and reports cycles and the critical path;
-`next` ranks the open cards whose predecessors are all terminal; `roadmap`
-buckets them Now / Next / Later from that graph plus the folders (a `horizon:`
-frontmatter value overrides the computed bucket) and writes to
-`docs/design/roadmap-computed.md` with `--out`. The narrative - why, in what
-order, and the cited simulation-substrate audit - is `docs/design/roadmap.md`.
-The same core is exposed over
-MCP at `tools/tasks_mcp.py` (`python tools/tasks_mcp.py`); its write tools
-`add_task` / `set_task` default to `dry_run`.
+**Computed views.** `project_status`, `get_roadmap`, `task_graph`, and
+`next_tasks` are derived on demand from the `viwo` task store, so query them
+freely and never hand-maintain a card list. `task_graph` builds the dependency
+DAG from `blocked_by` / `depends_on` / `parent` (precede) and `blocks` /
+`children` (succeed) and reports cycles and the critical path; `next_tasks`
+ranks the open cards whose predecessors are all terminal; `get_roadmap` buckets
+them Now / Next / Later from that graph plus card statuses (a `horizon` value
+overrides the computed bucket). The narrative - why, in what order, and the
+cited simulation-substrate audit - is `docs/design/roadmap.md`.
 
-**Dependency wikilinks.** The dependency keys are the machine-readable graph and
-Obsidian reads none of them, so each card also carries the same relations as
-`[[wikilinks]]` in its preamble, between `<!-- deps:start -->` and
-`<!-- deps:end -->`. `link-deps [--write]` renders them (the migration and the
-repair); `new` and `set` keep the block in step whenever a dependency is written;
-`validate` warns when a card's block is missing or stale. The links are bare
-basenames (`[[task-570-hostile-distribution-consumer]]`) because Obsidian
-resolves a basename from any folder, so a `move` between status folders cannot
-break one, and a ref that resolves to no card is omitted rather than linked.
-
-**Canonical card schema.** A card body is `## What` / `## Why` / `## How` /
-`## Steps to verify` / `## Acceptance` / `## Files`, where a verify step holds
-`- expected:` and `- observed:` lines. `backfill --write` renames synonym
-headings in place, adds the derived `type`/`status`/`area`/`priority`
-(`group:` becomes `area:`) and appends any missing section; it preserves the
-author's section order unless `--canonical-order` is passed. It warns (not yet
-errors) on the remaining gap via `validate --schema`.
+**Canonical card schema.** A card carries structured `what`, `why`, `how`,
+`verify` (each step holding `expected` and `observed`), `acceptance`, and
+`files` fields, plus `custom` metadata (such as `browser_ui`). Run
+`validate_tasks(project="viwo")` to check for schema gaps or dangling
+references.
 
 **Areas:** `bugs`, `characters`, `conditions`, `docs`, `emotions`, `gameplay`,
 `graph`, `items`, `library`, `refactor`, `testing`, `triggers`, `ui`, `world`.
 
-**Workflow:** `new` to file, `move` as it progresses
-(`todo` -> `inprogress` -> `review` -> `done`), `validate` after filing or moving
-several (it also flags dangling dependency references). Before
+**Workflow:** `create_task` to file, `start_task` / `move_task` as it progresses
+(`todo` -> `inprogress` -> `review` -> `done`), `validate_tasks` after filing or
+moving several (it also flags dangling dependency references). Before
 `inprogress` -> `review`, satisfy **Definition of done**.
 
 **Live-update the card as you work.** The card is the log, not the plan:
-- starting work: `move` to `inprogress` first, then read the card.
-- anything blocks or redirects you: write it into the card (what, why)
+- starting work: call `start_task` (or `move_task` to `inprogress`) first, then
+  read the card via `get_task`.
+- anything blocks or redirects you: record it via `update_task` (what, why)
   before context-switching. A card that does not mention its own
   blocker is lying about its state.
-- stopped mid-task: record `observed` so far and `move` back to `todo`
+- stopped mid-task: record `observed` so far and `move_task` back to `todo`
   with the reason on the card. `inprogress` means hands on keyboard.
-- verified a step: fill `- observed:` and check the box in the same
-  pass. Unchecked boxes with known outcomes are also lying.
+- verified a step: fill `observed` and mark it verified via `update_task` in the
+  same pass. Unchecked boxes with known outcomes are also lying.
 - docs with the behavior, not after the milestone: when a mechanic
   becomes real (wired + exercised), update its vault note in the same
   pass - feature page, `wiki:` links, consumer map. A shipped mechanic
@@ -1092,22 +1077,9 @@ and no exercised path is a draft, not a feature); every new surface
 must be reachable, read by something, and round-trippable. When in
 doubt, the simulation invariants at the top decide.
 
-**Frontmatter** is read as real YAML: lists stay lists, and a value with a colon
-must be quoted. `validate` fails on a block that does not parse. Dependency keys
-(each takes a list or a bare id): `related`, `blocks`, `blocked_by`, `supersedes`,
-`parent`, `children`, `depends_on`.
-
-```yaml
----
-status: todo
-area: world
-blocks: [task-570, task-572]
-blocked_by: [task-446]
----
-```
-
-Some existing task files carry a UTF-8 BOM. The reader strips it; write new
-files without one.
+**Relations** are managed via `create_task` / `link_tasks` using dependency keys
+`related`, `blocks`, `blocked_by`, `supersedes`, `parent`, `children`, and
+`depends_on`. `validate_tasks` flags any dangling reference.
 
 ---
 

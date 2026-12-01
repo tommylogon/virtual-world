@@ -6,9 +6,9 @@ the authored proposal (last revised 2026-09-30); Part 2 is the code audit
 per-area audit figures in Part 2 are kept as written.*
 
 *The live card list is generated, not hand-kept:*
-`python tools/tasks.py roadmap --out docs/design/roadmap-computed.md`. Ordering
-edges live in each card's `blocked_by`/`depends_on` frontmatter; `python tools/tasks.py graph` reports cycles and the critical path and
-`python tools/tasks.py next` ranks what can start now.
+use `taskweave` MCP `get_roadmap` (`project="viwo"`). Ordering
+edges live in each card's `blocked_by`/`depends_on` relations; `taskweave` MCP `task_graph` reports cycles and the critical path and
+`taskweave` MCP `next_tasks` ranks what can start now.
 
 ## Part 1 - The three rules and the authoring priorities
 
