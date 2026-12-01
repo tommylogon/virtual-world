@@ -1799,17 +1799,31 @@ def handle_get_player_map(app, name):
         })
 
     manifest = ws.normalise_manifest(getattr(world, "world_scopes", {}) or {})
+    from engine import world_grid as wg
     scopes = []
     for scope_id, count in sorted(scope_counts.items()):
         rec = manifest.get(scope_id) or {}
         grid = rec.get("grid") or {}
-        scopes.append({
+        ref = wg.reference(rec)
+        ref_payload = None
+        if ref and ref.get("visible", True):
+            ref_payload = {
+                "image": ref.get("image"),
+                "opacity": ref.get("opacity", 0.5),
+                "rect": wg.reference_rect(rec),
+                "crop": wg.reference_crop(rec),
+            }
+        scope_entry = {
             "id": scope_id,
             "name": rec.get("name") or scope_id,
+            "mode": str(rec.get("mode") or "").lower(),
             "visited_cells": count,
             "w": grid.get("w"),
             "h": grid.get("h"),
-        })
+        }
+        if ref_payload:
+            scope_entry["reference"] = ref_payload
+        scopes.append(scope_entry)
 
     visible_cells = []
     player_facing = getattr(player, "facing", None)

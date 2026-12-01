@@ -120,15 +120,17 @@ def way_visible_to(player, player_manager, viewer_name: str,
     """Hidden ways stay invisible until discovered: the slasher sees every
     hidden exit, anyone else needs the (area name, raw direction) key in
     ``discovered_exits`` - search/fumble discovery writes it (narration.py).
-    Authored knowledge: a way, or its area, listed in the viewer's `known`
-    registry is visible from the start (the butcher's passage, a scout's map).
+    Authored or revealed knowledge of the way itself (``way_node.id`` or
+    ``way_node.name`` in ``player.known``) reveals it, while merely knowing
+    or visiting the enclosing room does not.
     """
     if way_node.properties.get("current_state") != "hidden":
         return True
     try:
-        known = set(getattr(player, "known", None) or [])
-        area_id_guess = "area_" + str(area_name or "").lower().replace(" ", "_")
-        if way_node.id in known or area_name in known or area_id_guess in known:
+        known = {str(k) for k in (getattr(player, "known", None) or [])}
+        way_id = str(getattr(way_node, "id", "") or "")
+        way_name = str(getattr(way_node, "name", "") or "")
+        if (way_id and way_id in known) or (way_name and way_name in known):
             return True
     except Exception:
         known = set()

@@ -409,13 +409,14 @@ class LLMClient {
                 const key = responseFormat.type === 'json_schema' ? responseFormat.json_schema!.name : 'json_object';
                 this._structuredLogged.add(key);
             }
+            let usedJsonPrefill = false;
             try {
                 const requestBody = isLMStudio
                     ? this._buildLMStudioBody(messages, { model, temperature, maxTokens: effectiveMaxTokens })
                     : (isResponses
                         ? this._buildResponsesBody(messages, { model, temperature, streaming, maxTokens: effectiveMaxTokens, tools: options.tools, tool_choice: options.tool_choice, responseFormat })
                         : (() => {
-                            const body: Record<string, any> = { model, messages, temperature: parseFloat(temperature as unknown as string) || 0.7 };
+                            const body: Record<string, any> = { model, messages: [...messages], temperature: parseFloat(temperature as unknown as string) || 0.7 };
                             if (streaming) {
                                 body.stream = true;
                                 body.stream_options = { include_usage: true };
@@ -475,7 +476,14 @@ class LLMClient {
                                         body.reasoning = { exclude: true };
                                     }
                                     if (isLocal && this.suppressLocalThinking) {
-                                        body.messages.push({ role: 'assistant', content: ' ' });
+                                        const isJsonMode = Boolean(responseFormat && (responseFormat.type === 'json_object' || responseFormat.type === 'json_schema'));
+                                        const lastRole = body.messages.length ? body.messages[body.messages.length - 1]?.role : '';
+                                        if (isJsonMode && lastRole !== 'assistant') {
+                                            body.messages.push({ role: 'assistant', content: '{' });
+                                            usedJsonPrefill = true;
+                                        } else if (lastRole !== 'assistant') {
+                                            body.messages.push({ role: 'assistant', content: ' ' });
+                                        }
                                     }
                                 }
                             }
@@ -617,7 +625,9 @@ class LLMClient {
                     }
                     if (streamInfo.truncated) this._warnTruncated(label, effectiveMaxTokens, streamed);
                     this._checkSchemaEnforcement(streamed, responseFormat);
-                    return streamed;
+                    return (usedJsonPrefill && typeof streamed === 'string' && !streamed.trimStart().startsWith('{'))
+                        ? '{' + streamed
+                        : streamed;
                 }
                 const completion = await resp.json();
                 this._captureRawExchange(label, requestBody, completion, resp, startedAt, headers);
@@ -631,11 +641,14 @@ class LLMClient {
                     this._warnTruncated(label, effectiveMaxTokens, isLMStudio ? this._extractLMStudioContent(completion) : this._extractChatCompletionContent(completion));
                 }
                 if (completion?.error) throw new Error(completion.error.message || JSON.stringify(completion.error));
-                const content = isLMStudio
+                let content = isLMStudio
                     ? this._extractLMStudioContent(completion)
                     : (isResponses
                         ? this._extractResponsesContent(completion)
                         : this._extractChatCompletionContent(completion));
+                if (usedJsonPrefill && typeof content === 'string' && !content.trimStart().startsWith('{')) {
+                    content = '{' + content;
+                }
                 this._checkSchemaEnforcement(content, responseFormat);
                 const tool_calls = isResponses
                     ? this._extractResponsesToolCalls(completion)

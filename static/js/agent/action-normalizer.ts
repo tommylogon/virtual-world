@@ -32,7 +32,13 @@ const ActionNormalizerModule = (() => {
         'nothing', 'pause', 'stay', 'stand', 'listen', 'lead', 'approach',
         'stow', 'combine', 'split', 'craft', 'make', 'teach',
         'bind', 'enchant', 'fear', 'interest', 'write', 'inscribe',
-        'use_on', 'consume', 'quaff', 'release', 'wake'
+        'use_on', 'consume', 'quaff', 'release', 'wake',
+        'text', 'message', 'call', 'answer', 'hangup', 'stop',
+        'hide', 'sneak', 'conceal', 'unhide', 'reveal',
+        'swim', 'dive', 'flee', 'disengage', 'withdraw', 'disarm', 'frisk',
+        'find', 'fix', 'treat', 'mount', 'ride', 'saddle', 'dismount',
+        'recall', 'plan', 'replan', 'goal', 'schedule', 'offer', 'obligation',
+        'name', 'label', 'guess'
     ]);
 
     // task-211: intimacy actionNames are only valid actions in mature worlds. Kept
@@ -179,7 +185,7 @@ const ActionNormalizerModule = (() => {
         const isPlain = /\s/.test(actionWord) || /^(use .* on |go |take |open |close |examine |attack |whisper |say |shout |scream )/.test(actionWord);
         if (isPlain) return actionWord;
         switch (actionWord) {
-            case 'use': return item ? `use ${item}` : 'use';
+            case 'use': return item && target ? `use ${item} on ${target}` : (item ? `use ${item}` : 'use');
             case 'use_on':
             case 'write':
             case 'inscribe': {
@@ -218,7 +224,8 @@ const ActionNormalizerModule = (() => {
             case 'steal': return item && target ? `steal ${item} from ${target}` : (item ? `steal ${item}` : actionWord);
             case 'lead': return obj ? `lead ${obj}` : actionWord;
             case 'listen': case 'stand': return actionWord;
-            case 'examine': case 'read': case 'search': case 'inspect': case 'check': return (item || target) ? `examine ${item || target}` : actionWord;
+            case 'search': return (item || target) ? `search ${item || target}` : 'search';
+            case 'examine': case 'read': case 'inspect': case 'check': return (item || target) ? `examine ${item || target}` : actionWord;
             case 'attack': {
                 const where = String(src.where || '').trim();
                 return where ? `attack ${obj} on ${where}` : (obj ? `attack ${obj}` : actionWord);
@@ -252,7 +259,19 @@ const ActionNormalizerModule = (() => {
                 return dur ? `${actionWord} ${dur}` : actionWord;
             }
             case 'whisper': case 'say': case 'shout': case 'scream': case 'speak': return actionWord;
-            case 'look': case 'inventory': case 'i': case 'inv': case 'stats': case 'status': case 'wait': case 'nothing': case 'pause': case 'stay': case 'relieve': case 'fumble': case 'manifest': case 'vanish': case 'toggle': case 'light': case 'ignite': case 'grab': case 'snatch': case 'collect': case 'hit': case 'strike': case 'punch': case 'yell': return actionWord;
+            case 'toggle': case 'light': case 'ignite': case 'stow': case 'call':
+            case 'craft': case 'make': case 'combine': case 'split':
+            case 'disarm': case 'frisk': case 'find': case 'fix': case 'treat':
+            case 'mount': case 'ride': case 'saddle': case 'dismount':
+            case 'swim': case 'dive': case 'flee': case 'disengage': case 'withdraw':
+            case 'hide': case 'sneak': case 'conceal': case 'unhide': case 'reveal':
+            case 'recall': case 'plan': case 'replan': case 'goal': case 'schedule':
+            case 'offer': case 'obligation': case 'name': case 'label': case 'guess':
+            case 'stop': case 'answer': case 'hangup':
+                return obj ? `${actionWord} ${obj}` : actionWord;
+            case 'text': case 'message':
+                return item && target ? `${actionWord} ${target} ${item}` : (obj ? `${actionWord} ${obj}` : actionWord);
+            case 'look': case 'inventory': case 'i': case 'inv': case 'stats': case 'status': case 'wait': case 'nothing': case 'pause': case 'stay': case 'relieve': case 'fumble': case 'manifest': case 'vanish': case 'snatch': case 'collect': case 'hit': case 'strike': case 'punch': case 'yell': return actionWord;
             case 'bind': case 'enchant': {
                 // task-242: agent-authored item trigger. Schema:
                 //   {action:"bind", item:"<name>", when:"on_use|on_take|...", effect:"message|...", effect_params:{...}}

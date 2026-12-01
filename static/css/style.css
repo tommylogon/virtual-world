@@ -1723,6 +1723,8 @@ body.play-mode-active #top-bar {
     margin-bottom: 12px;
 }
 .modal { position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,0.75); display: flex; align-items: center; justify-content: center; }
+/* Modals launched from inside the fullscreen Human Turn Composer (#htc-overlay z-index 13000) must sit above it. */
+#vital-modal.modal, #timeskip-modal.modal { z-index: 13400; }
 .modal-content { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; width: 480px; max-height: 85vh; overflow-y: auto; }
 .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--border); }
 .modal-header h3 { margin: 0; font-size: 14px; }

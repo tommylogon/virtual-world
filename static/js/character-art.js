@@ -150,7 +150,12 @@ window.CharacterArt = (() => {
     }
     // ── portrait viewer (DOM) ────────────────────────────────────────
     let _overlay = null;
+    let _escHandler = null;
     function close() {
+        if (_escHandler) {
+            document.removeEventListener('keydown', _escHandler, true);
+            _escHandler = null;
+        }
         if (_overlay) {
             _overlay.remove();
             _overlay = null;
@@ -188,7 +193,7 @@ window.CharacterArt = (() => {
             return; // nothing to show
         const root = document.createElement('div');
         root.id = 'character-portrait';
-        root.style.cssText = 'position:fixed;inset:0;z-index:1450;background:rgba(0,0,0,0.82);'
+        root.style.cssText = 'position:fixed;inset:0;z-index:13500;background:rgba(0,0,0,0.82);'
             + 'display:flex;align-items:center;justify-content:center;cursor:zoom-out;';
         const hasBoth = !!(full && profile && full !== profile);
         root.replaceChildren(document.createRange().createContextualFragment(`
@@ -205,6 +210,14 @@ window.CharacterArt = (() => {
         root.addEventListener('click', close);
         document.body.appendChild(root);
         _overlay = root;
+        _escHandler = (e) => {
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                close();
+            }
+        };
+        document.addEventListener('keydown', _escHandler, true);
         root.querySelectorAll('.cp-tab').forEach(btn => {
             btn.addEventListener('click', (e) => {
                 e.stopPropagation();

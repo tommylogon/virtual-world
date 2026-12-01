@@ -28,27 +28,36 @@ const TurnYouStrip = (() => {
         const style = document.createElement('style');
         style.id = STYLE_ID;
         style.textContent = `
-            .htc-you { border-top:1px solid #333a45; background:#171a21; padding:9px 16px; }
-            .htc-you-row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
-            .htc-you-row + .htc-you-row { margin-top:7px; }
-            .tys-label { font-size:10px; text-transform:uppercase; letter-spacing:1px; color:#5b6570; }
-            .tys-vital { display:flex; align-items:center; gap:5px; font-size:11.5px; color:#9aa3b2; }
-            .tys-bar { width:56px; height:6px; background:#1d2330; border-radius:3px; overflow:hidden; }
+            .htc-you { background:#161a22; padding:10px 12px; display:flex; flex-direction:column; gap:10px; }
+            .htc-you-row { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+            .htc-you-section { padding-top:8px; border-top:1px solid #242b38; }
+            .tys-sec-head { flex:1 0 100%; display:flex; align-items:center; gap:8px; margin-bottom:2px; }
+            .htc-you-vitals { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+            .tys-group-label { flex:1 0 100%; font-size:9.5px; text-transform:uppercase; letter-spacing:1.1px; color:#6b7686; margin-top:4px; font-weight:600; }
+            .tys-group-label:first-child { margin-top:0; }
+            .tys-label { font-size:10px; text-transform:uppercase; letter-spacing:1px; color:#6b7686; font-weight:600; }
+            .tys-vital { display:inline-flex; align-items:center; gap:5px; font-size:11.5px; color:#c8d1dc;
+                         background:#1d222d; border:1px solid #2b3240; border-radius:7px; padding:4px 8px; }
+            .tys-vital:hover { border-color:#4f9cf9; }
+            .tys-vital.tys-drive { border-color:#3b3124; background:#1c1915; }
+            .tys-vital-sub { font-size:9.5px; color:#7b8696; margin-left:2px; }
+            .tys-bar { width:48px; height:6px; background:#11151d; border-radius:3px; overflow:hidden; }
             .tys-bar i { display:block; height:100%; border-radius:3px; }
             .tys-cond { font-size:11px; color:#ffb37a; background:#241a10; border:1px solid #40301c;
                         border-radius:999px; padding:2px 9px; }
-            .tys-inv { font-size:11.5px; padding:3px 10px; background:#262b35; border:1px solid #333a45;
-                       border-radius:999px; color:#c4ccd6; cursor:pointer; }
-            .tys-inv:hover { border-color:#c96a46; color:#ffd9c9; background:#20161a; }
-            .tys-dur { font-size:9px; color:#8b95a1; margin-left:5px; text-transform:uppercase; letter-spacing:.5px; }
+            .tys-inv { font-size:11.5px; padding:4px 10px; background:#232834; border:1px solid #333a45;
+                       border-radius:999px; color:#d4dce6; cursor:pointer; }
+            .tys-inv:hover { border-color:#4f9cf9; color:#ffffff; background:#1d2733; }
+            .tys-dur { font-size:9px; color:#8b95a1; margin-left:4px; text-transform:uppercase; letter-spacing:.5px; }
             .tys-load { font-size:10.5px; color:#9aa3b2; border:1px solid #333a45; border-radius:999px;
-                        padding:2px 9px; }
+                        padding:2px 9px; background:#1a1e28; }
             .tys-load-warn { color:#ffd28f; border-color:#4a3a1c; background:#201a10; }
             .tys-load-bad { color:#ff7a7a; border-color:#4a2020; background:#1f1112; }
             .tys-activity { cursor:pointer; color:#ffd28f; }
-            .tys-known-toggle { background:none; border:0; color:#6b7686; font-size:11.5px; cursor:pointer; margin-left:auto; }
-            .htc-you .tys-known { font-size:12px; color:#8b95a1; margin-top:7px; line-height:1.5;
-                                  border-left:2px solid #2a303b; padding-left:10px; display:grid; gap:5px; }
+            .tys-known-toggle { background:none; border:0; color:#7b8696; font-size:11px; cursor:pointer; margin-left:auto; }
+            .tys-known-toggle:hover { color:#d4dce6; }
+            .htc-you .tys-known, .tys-known-panel { font-size:12px; color:#9aa3b2; line-height:1.5;
+                                  border-left:2px solid #2e3646; padding-left:10px; display:grid; gap:6px; }
         `;
         document.head.appendChild(style);
     }
@@ -72,37 +81,57 @@ const TurnYouStrip = (() => {
         return head.concat(keys.filter(k => !head.includes(k)).sort());
     }
 
+    function isDriveVital(key: string): boolean {
+        const pol = (typeof window !== 'undefined' && (window as any).worldState?.data?.vital_polarity) || {};
+        if (pol[key] === 'drive') return true;
+        if (pol[key] === 'pool') return false;
+        return ['Hunger', 'Thirst', 'Bladder'].includes(key);
+    }
+
+    function driveHint(key: string, val: number): string {
+        if (val <= 10) {
+            if (key === 'Thirst') return 'hydrated';
+            if (key === 'Hunger') return 'full';
+            if (key === 'Bladder') return 'ok';
+            return 'low';
+        }
+        if (val >= 75) return 'urgent';
+        return '';
+    }
+
     function vitalBar(vitals: Record<string, unknown>, key: string, charName?: string): HTMLElement {
         const raw = vitals[key];
         const pct = _vitalColor().percent(vitals, key);
         const suffix = _vitalColor().suffix(key);
-        const wrap = el('span', 'tys-vital');
+        const isDrive = isDriveVital(key);
+        const wrap = el('span', 'tys-vital' + (isDrive ? ' tys-drive' : ''));
         wrap.style.cursor = 'pointer';
         const _val = Math.round(Number(raw) || 0);
-        // Human natural language on hover - the same describeVital() prose the
-        // agent prompts use ("You are hungry. Your stomach feels empty.") plus
-        // a one-line "what this vital does" (task-129). Rendered as a styled
-        // free-look card (same hover pattern as the scene's item/way chips)
-        // instead of the slow native title tooltip.
         const _nl = (window.PromptBuilder?.describeVital?.(vitals, key) || '').trim();
         const _why = _vitalThresholds()?.explain?.(key) || '';
+        const polNote = isDrive
+            ? 'Drive: fills from 0 (satisfied) toward 100 (urgent).'
+            : (key === 'Temperature' ? 'Comfort band: 35-39°C.' : 'Pool: drains from 100 (full) toward 0.');
         const tsv = _turnSceneView();
         if (tsv?.attachHover) {
             tsv.attachHover(wrap, () => wrap, () => ({
                 title: `${key} ${_val}${suffix}`,
-                body: [_why, _nl || 'no pressing need here.'].filter(Boolean).join('\n'),
+                body: [polNote, _why, _nl || 'no pressing need here.'].filter(Boolean).join('\n'),
                 foot: 'click for details',
             }));
         }
         wrap.appendChild(el('span', null, key));
         const bar = el('span', 'tys-bar');
         const fill = el('i');
-        fill.style.width = pct.toFixed(0) + '%';
+        fill.style.width = (isDrive && _val === 0 ? 4 : pct).toFixed(0) + '%';
         fill.style.background = _vitalColor().bar(vitals, key);
         bar.appendChild(fill);
         wrap.appendChild(bar);
-        wrap.appendChild(el('span', null, `${Math.round(Number(raw) || 0)}${suffix}`));
-        // task-342: click opens the same vital detail modal as the inspector
+        wrap.appendChild(el('span', null, `${_val}${suffix}`));
+        if (isDrive) {
+            const sub = driveHint(key, _val);
+            if (sub) wrap.appendChild(el('span', 'tys-vital-sub', sub));
+        }
         wrap.addEventListener('click', () => {
             const openModal = (window as unknown as { openVitalModal?: (c: string, k: string) => void }).openVitalModal;
             if (typeof openModal === 'function' && charName) {
@@ -158,16 +187,71 @@ const TurnYouStrip = (() => {
 
     function invButtons(kind: string, items: CarryItem[], handlers: StripHandlers): TurnYouStripMenuButton[] {
         const buttons: TurnYouStripMenuButton[] = [];
+        const scene = handlers.scene || null;
+        const people = (scene && Array.isArray(scene.people)) ? scene.people : [];
+        const ways = (scene && Array.isArray(scene.ways)) ? scene.ways : [];
+        const roomItems = (scene && Array.isArray(scene.items)) ? scene.items : [];
+
         for (const item of items || []) {
             const actions = Array.isArray(item.actions) ? item.actions : [];
+            const nameLower = String(item.name || '').toLowerCase();
+            const stateLower = String(item.current_state || '').toLowerCase();
+            const isComms = /phone|radio|walkie|comms|cell/.test(nameLower);
+            const isToggleable = actions.includes('toggle') || /flashlight|torch|lamp|lantern|phone|lighter/.test(nameLower) || stateLower === 'lit' || stateLower === 'on';
+
             buttons.push({
                 label: `Examine ${item.name}`,
                 run: () => ({ action: 'examine', item: item.name, target: '' }),
             });
+            if (isComms) {
+                if (people.length) {
+                    buttons.push({
+                        label: 'Text contact…',
+                        sub: {
+                            title: `Text whom with ${item.name}?`,
+                            buttons: people.slice(0, 15).map((p: any) => ({
+                                label: String(p.display_name || p.name || ''),
+                                run: () => ({ action: `text ${String(p.name || p.display_name || '')}`, item: '', target: '' }),
+                            })),
+                        },
+                    });
+                } else {
+                    buttons.push({
+                        label: 'Text message…',
+                        run: () => ({ action: 'text', item: '', target: '' }),
+                    });
+                }
+                buttons.push({
+                    label: 'Call contact…',
+                    run: () => ({ action: 'call', item: '', target: '' }),
+                });
+            }
+            if (isToggleable) {
+                buttons.push({
+                    label: `Toggle ${item.name} (on/off)`,
+                    run: () => ({ action: 'toggle', item: item.name, target: '' }),
+                });
+            }
             if (kind === 'carried') {
                 if (actions.includes('use')) {
                     buttons.push({ label: `Use ${item.name}`,
                         run: () => ({ action: 'use', item: item.name, target: '' }) });
+                }
+                if (ways.length || roomItems.length) {
+                    const targets = [
+                        ...ways.map((w: any) => ({ label: String(w.name || w.direction || ''), val: String(w.name || w.direction || '') })),
+                        ...roomItems.map((ri: any) => ({ label: String(ri.display_name || ri.name || ''), val: String(ri.name || '') })),
+                    ].slice(0, 20);
+                    buttons.push({
+                        label: `Use ${item.name} on…`,
+                        sub: {
+                            title: `Use ${item.name} on what?`,
+                            buttons: targets.map((t) => ({
+                                label: t.label,
+                                run: () => ({ action: `use ${item.name} on`, item: t.val, target: '' }),
+                            })),
+                        },
+                    });
                 }
                 if (actions.includes('eat') || actions.includes('food')) {
                     buttons.push({ label: `Eat ${item.name}`,
@@ -177,14 +261,54 @@ const TurnYouStrip = (() => {
                     buttons.push({ label: `Drink ${item.name}`,
                         run: () => ({ action: 'drink', item: item.name, target: '' }) });
                 }
+                if (actions.includes('wear') || actions.includes('equip')) {
+                    buttons.push({ label: `Wear / equip ${item.name}`,
+                        run: () => ({ action: 'wear', item: item.name, target: '' }) });
+                }
+                if (people.length) {
+                    buttons.push({
+                        label: `Give ${item.name} to…`,
+                        sub: {
+                            title: `Give ${item.name} to whom?`,
+                            buttons: people.slice(0, 15).map((p: any) => ({
+                                label: String(p.display_name || p.name || ''),
+                                run: () => ({ action: `give ${item.name} to`, item: String(p.display_name || p.name || ''), target: '' }),
+                            })),
+                        },
+                    });
+                }
                 buttons.push({ label: `Drop ${item.name}`, danger: true,
                     run: () => ({ action: 'drop', item: item.name, target: '' }) });
             } else {
+                if (actions.includes('use')) {
+                    buttons.push({ label: `Use ${item.name}`,
+                        run: () => ({ action: 'use', item: item.name, target: '' }) });
+                }
                 buttons.push({ label: `Remove ${item.name}${item.slot ? ` (${item.slot})` : ''}`,
                     run: () => ({ action: 'remove', item: item.name, target: '' }) });
             }
         }
         return buttons;
+    }
+
+    function renderKnown(host: HTMLElement, you: SceneYou): void {
+        ensureStyles();
+        host.textContent = '';
+        const box = el('div', 'tys-known-panel');
+        const memories = (you && you.recent_memories) || [];
+        const abilities = (you && you.known_abilities) || [];
+        if (!memories.length && !abilities.length) {
+            box.appendChild(el('div', null, 'nothing worth noting yet.'));
+        }
+        for (const memory of memories) box.appendChild(el('div', null, memory));
+        if (abilities.length) {
+            const sep = el('div', null, '- abilities -');
+            sep.style.marginTop = '6px';
+            sep.style.fontWeight = 'bold';
+            box.appendChild(sep);
+            for (const ab of abilities) box.appendChild(el('div', null, ab));
+        }
+        host.appendChild(box);
     }
 
     /**
@@ -197,12 +321,22 @@ const TurnYouStrip = (() => {
         host.className = 'htc-you';
         if (!you) return;
 
-        // row 1 - vitals + conditions + activity
-        const row1 = el('div', 'htc-you-row');
-        row1.appendChild(el('span', 'tys-label', 'You'));
+        // row 1 - vitals (split into Pools vs Drives for clear polarity) + conditions + activity
+        const row1 = el('div', 'htc-you-row htc-you-vitals');
         const vitals = you.vitals || {};
-        for (const key of orderedVitals(vitals)) {
+        const allKeys = orderedVitals(vitals);
+        const poolKeys = allKeys.filter(k => !isDriveVital(k));
+        const driveKeys = allKeys.filter(k => isDriveVital(k));
+
+        row1.appendChild(el('span', 'tys-group-label', 'Pools (100 = full)'));
+        for (const key of poolKeys) {
             row1.appendChild(vitalBar(vitals, key, you.name));
+        }
+        if (driveKeys.length) {
+            row1.appendChild(el('span', 'tys-group-label', 'Drives (0 = satisfied · 100 = urgent)'));
+            for (const key of driveKeys) {
+                row1.appendChild(vitalBar(vitals, key, you.name));
+            }
         }
         for (const cond of you.conditions || []) {
             const label = String(cond).replace(/_/g, ' ');
@@ -210,9 +344,6 @@ const TurnYouStrip = (() => {
         }
         const activity = you.activity;
         if (activity && activity.type) {
-            // Task-842: minute-based activities (cooking) show remaining
-            // time, not tick counts; the ✕ drafts stop for interruptible
-            // work (wake only wakes sleepers).
             let dur = '';
             if (activity.duration_ticks) {
                 dur = ` · ${activity.elapsed_ticks || 0}/${activity.duration_ticks}m`;
@@ -232,22 +363,20 @@ const TurnYouStrip = (() => {
             row1.appendChild(chip);
         }
         const loadChipEl = loadChip(you);
-        if (loadChipEl) row1.appendChild(loadChipEl);
         host.appendChild(row1);
 
-        // row 2 - carrying / wearing / known toggle
-        const row2 = el('div', 'htc-you-row');
-        row2.appendChild(el('span', 'tys-label', 'Carrying'));
-        // Free-look hover on inventory chips (same card as the scene's ways/
-        // items): you always know your own gear, so no darkness degradation.
+        // row 2 - carrying (kept as host.children[1] with direct .tys-inv children)
+        const row2 = el('div', 'htc-you-row htc-you-section');
+        const carryHead = el('div', 'tys-sec-head');
+        carryHead.appendChild(el('span', 'tys-label', `Carrying (${(you.carrying || []).length})`));
+        if (loadChipEl) carryHead.appendChild(loadChipEl);
+        row2.appendChild(carryHead);
         const lookScene = { area: { dark: false } };
         const attachLookHover = (chip: HTMLElement, item: CarryItem) => {
             const tsv = _turnSceneView();
             if (!tsv?.attachHover || !tsv?.lookLines) return;
             tsv.attachHover(
                 chip, () => chip,
-                // The 2-arg form of TurnSceneView.lookLines returns the card
-                // shape; that is the only overload this call site uses.
                 () => tsv.lookLines(lookScene, 'item', item) as HoverCard);
         };
         const carried = you.carrying || [];
@@ -266,10 +395,41 @@ const TurnYouStrip = (() => {
             row2.appendChild(chip);
         }
         if (!carried.length) row2.appendChild(el('span', 'tys-label', '-'));
-        const wearLabel = el('span', 'tys-label');
-        wearLabel.style.marginLeft = '10px';
-        wearLabel.textContent = 'Wearing';
-        row2.appendChild(wearLabel);
+        host.appendChild(row2);
+
+        // row 3 - wearing (clean stacked subsection; omit legacy known toggle when Memories dock tab is present)
+        const row3 = el('div', 'htc-you-row htc-you-section');
+        const wearHead = el('div', 'tys-sec-head');
+        wearHead.appendChild(el('span', 'tys-label', `Wearing (${(you.wearing || []).length})`));
+        if (!handlers.hideInlineKnown) {
+            const knownBtn = el('button', 'tys-known-toggle', '▸ what you know');
+            let knownOpen = false;
+            let knownBox: HTMLElement | null = null;
+            knownBtn.addEventListener('click', () => {
+                knownOpen = !knownOpen;
+                knownBtn.textContent = knownOpen ? '▾ what you know' : '▸ what you know';
+                if (knownOpen) {
+                    knownBox = el('div', 'tys-known');
+                    const memories = you.recent_memories || [];
+                    if (!memories.length && !you.known_abilities?.length) knownBox.appendChild(el('div', null, 'nothing worth noting yet.'));
+                    for (const memory of memories) knownBox.appendChild(el('div', null, memory));
+                    const abilities = you.known_abilities || [];
+                    if (abilities.length) {
+                        const sep = el('div', null, '- abilities -');
+                        sep.style.marginTop = '6px';
+                        sep.style.fontWeight = 'bold';
+                        knownBox.appendChild(sep);
+                        for (const ab of abilities) knownBox.appendChild(el('div', null, ab));
+                    }
+                    host.appendChild(knownBox);
+                } else if (knownBox) {
+                    knownBox.remove();
+                    knownBox = null;
+                }
+            });
+            wearHead.appendChild(knownBtn);
+        }
+        row3.appendChild(wearHead);
         const worn = you.wearing || [];
         for (const item of worn) {
             const label = String(item.display_name || item.name || '');
@@ -283,39 +443,13 @@ const TurnYouStrip = (() => {
             chip.addEventListener('click', (e) =>
                 handlers.menu(e.clientX, e.clientY, label,
                               invButtons('worn', [item], handlers)));
-            row2.appendChild(chip);
+            row3.appendChild(chip);
         }
-        if (!worn.length) row2.appendChild(el('span', 'tys-label', '-'));
-        const knownBtn = el('button', 'tys-known-toggle', '▸ what you know');
-        let knownOpen = false;
-        let knownBox: HTMLElement | null = null;
-        knownBtn.addEventListener('click', () => {
-            knownOpen = !knownOpen;
-            knownBtn.textContent = knownOpen ? '▾ what you know' : '▸ what you know';
-            if (knownOpen) {
-                knownBox = el('div', 'tys-known');
-                const memories = you.recent_memories || [];
-                if (!memories.length && !you.known_abilities?.length) knownBox.appendChild(el('div', null, 'nothing worth noting yet.'));
-                for (const memory of memories) knownBox.appendChild(el('div', null, memory));
-                const abilities = you.known_abilities || [];
-                if (abilities.length) {
-                    const sep = el('div', null, '- abilities -');
-                    sep.style.marginTop = '6px';
-                    sep.style.fontWeight = 'bold';
-                    knownBox.appendChild(sep);
-                    for (const ab of abilities) knownBox.appendChild(el('div', null, ab));
-                }
-                host.appendChild(knownBox);
-            } else if (knownBox) {
-                knownBox.remove();
-                knownBox = null;
-            }
-        });
-        row2.appendChild(knownBtn);
-        host.appendChild(row2);
+        if (!worn.length) row3.appendChild(el('span', 'tys-label', '-'));
+        host.appendChild(row3);
     }
 
-    return { render, durabilityLabel };
+    return { render, renderKnown, durabilityLabel };
 })();
 (window as unknown as { TurnYouStrip: typeof TurnYouStrip }).TurnYouStrip = TurnYouStrip;
 
@@ -375,13 +509,16 @@ interface SceneYou {
 interface TurnYouStripMenuButton {
     label: string;
     danger?: boolean;
-    run: () => { action: string; item: string; target: string };
+    run?: () => { action: string; item: string; target: string };
+    sub?: { title: string; buttons: TurnYouStripMenuButton[] };
 }
 
 /** What human-turn-composer.js passes to render(). */
 interface StripHandlers {
     onDraft(parts: { action: string; item: string; target: string }): void;
     menu(x: number, y: number, title: string, buttons: TurnYouStripMenuButton[]): void;
+    scene?: { people?: unknown[]; ways?: unknown[]; items?: unknown[] } | null;
+    hideInlineKnown?: boolean;
 }
 
 /** The hover-card body attachHover renders. */

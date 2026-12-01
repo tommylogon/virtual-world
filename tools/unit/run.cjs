@@ -182,6 +182,7 @@ load('static/js/agent/plan-grounding.js');
 load('static/js/agent/plan-manager.js');
 load('static/js/agent/action-tiers.js');
 load('static/js/agent/turn-scene-view.js');
+load('static/js/agent/turn-you-strip.js');
 load('static/js/agent/turn-minimap.js');
 load('static/js/agent/human-turn-composer.js');
 load('static/js/llm-client.js');

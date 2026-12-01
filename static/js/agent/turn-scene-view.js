@@ -39,33 +39,50 @@ window.TurnSceneView = (() => {
         const style = document.createElement('style');
         style.id = STYLE_ID;
         style.textContent = `
-            #htc-scene { padding:10px 16px 4px; border-bottom:1px solid #333a45; }
-            #htc-scene .tsv-desc { color:#9aa3b2; font-style:italic; line-height:1.5; margin:2px 0 10px; font-size:12.5px; }
-            .tsv-zone { margin-bottom:9px; }
-            .tsv-zlabel { font-size:10px; text-transform:uppercase; letter-spacing:1.2px; color:#6b7686; margin-bottom:5px; }
+            #htc-scene { padding:0; border-bottom:0; }
+            .tsv-room-banner { background:#181c24; border:1px solid #2b3240; border-radius:10px; padding:10px 14px; margin-bottom:10px; }
+            .tsv-room-top { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px; }
+            .tsv-room-name { font-size:14px; font-weight:700; letter-spacing:0.4px; color:#f0e6d2; background:none; border:1px solid transparent; border-radius:8px; padding:2px 8px 2px 4px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+            .tsv-room-name:hover { border-color:#4f9cf9; background:#1d2733; }
+            #htc-scene .tsv-desc { color:#9aa3b2; font-style:italic; line-height:1.48; margin:3px 0 0; font-size:12.5px; }
+            .tsv-deck { display:grid; grid-template-columns:minmax(220px, 1.05fr) minmax(240px, 1.15fr); gap:10px; align-items:start; }
+            @media (max-width: 980px) { .tsv-deck { grid-template-columns:1fr; } }
+            .tsv-card { background:#181c24; border:1px solid #2a3140; border-radius:10px; padding:9px 11px; }
+            .tsv-zone { margin-bottom:8px; }
+            .tsv-zone:last-child { margin-bottom:0; }
+            .tsv-zlabel { font-size:10px; text-transform:uppercase; letter-spacing:1.1px; color:#748091; margin-bottom:6px; display:flex; align-items:center; justify-content:space-between; gap:8px; font-weight:600; }
+            .tsv-tabbar { display:inline-flex; gap:4px; }
+            .tsv-tabbtn { background:#13171f; border:1px solid #2a3140; color:#8b95a1; border-radius:6px; padding:2px 8px; font-size:10.5px; cursor:pointer; text-transform:none; letter-spacing:0; font-weight:500; }
+            .tsv-tabbtn.on { background:#232c3d; color:#e6edf3; border-color:#4f9cf9; }
             .tsv-chips { display:flex; flex-wrap:wrap; gap:6px; }
+            .tsv-people-grid { display:flex; flex-wrap:wrap; gap:7px; }
+            .tsv-person-wrap { display:inline-flex; align-items:center; gap:4px; background:#202430; border:1px solid #3c2c52; border-radius:10px; padding:3px 6px 3px 4px; transition:border-color .15s, background .15s; }
+            .tsv-person-wrap:hover { border-color:#a86ee0; background:#261d36; }
+            .tsv-person-quick { background:#171a24; border:1px solid #3a2d4e; color:#caa6f7; border-radius:6px; padding:2px 7px; font-size:10.5px; cursor:pointer; }
+            .tsv-person-quick:hover { background:#352452; color:#fff; border-color:#b48ce0; }
             .tsv-chip { display:inline-flex; align-items:center; gap:5px; padding:4px 10px;
-                        background:#262b35; border:1px solid #333a45; border-radius:999px;
+                        background:#232834; border:1px solid #333a45; border-radius:999px;
                         color:#dfe3ea; font-size:12px; cursor:pointer; transition:all .15s; position:relative; }
             .tsv-chip:hover { border-color:#4f9cf9; background:#1d2733; transform:translateY(-1px); }
-            .tsv-chip.tsv-exit { color:#8fd3c7; border-color:#2a4a44; }
-            .tsv-chip.tsv-exit:hover { border-color:#3fae94; background:#152825; }
-            .tsv-chip.tsv-person { color:#eec9ff; border-color:#3d2b52; }
-            .tsv-chip.tsv-person:hover { border-color:#a86ee0; background:#241a33; }
-            /* Current-emotion profile thumbnail; click opens the big portrait.
-               Sized to be recognisable at a glance  -  18px read as an
-               indistinct smudge next to the name. */
+            .tsv-chip.tsv-exit { color:#a8e4d8; border-color:#2a4a44; border-radius:8px; padding:5px 9px; background:#172526; }
+            .tsv-chip.tsv-exit:hover { border-color:#3fae94; background:#1b3332; }
+            .tsv-chip.tsv-person { color:#eec9ff; border:0; background:transparent; padding:2px 6px 2px 2px; border-radius:8px; }
+            .tsv-chip.tsv-person:hover { background:transparent; transform:none; }
+            .tsv-exit-dest { font-size:11px; color:#8ba6a1; }
+            .tsv-exit-badge { font-size:9.5px; text-transform:uppercase; letter-spacing:.5px; padding:1px 5px; border-radius:4px; border:1px solid #2d4d47; color:#57c98f; background:#11201f; }
+            .tsv-exit-badge.shut { color:#e3b341; border-color:#4d3e1e; background:#221b10; }
+            .tsv-exit-badge.locked { color:#ff8a8a; border-color:#5c2226; background:#241215; }
+            /* Current-emotion profile thumbnail; click opens the big portrait. */
             .tsv-avatar { width:34px; height:34px; border-radius:50%; object-fit:cover;
-                          border:1px solid #3d2b52; cursor:zoom-in; flex:none; }
-            .tsv-chip.tsv-person { padding:3px 12px 3px 3px; }
+                          border:1.5px solid #573d78; cursor:zoom-in; flex:none; }
             .tsv-chip .tsv-em { font-size:11px; color:#78828e; font-style:italic; }
             .tsv-chip.tsv-shut::before { content:'●'; color:#c96a46; font-size:7px; margin-right:-1px; }
-            .tsv-hint { font-size:10.5px; color:#5b6570; margin-top:3px; }
-            .tsv-light { display:inline-block; margin-left:6px; padding:4px 9px; font-size:12px;
-                         border:1px solid #333a45; border-radius:999px; color:#9aa3b2; }
+            .tsv-hint { font-size:10.5px; color:#636f7d; margin-top:6px; }
+            .tsv-light { display:inline-block; padding:2px 8px; font-size:11px;
+                         border:1px solid #333a45; border-radius:999px; color:#9aa3b2; background:#141820; }
             .tsv-light-pitch_black { color:#8fa6c8; border-color:#2c3648; }
-            .tsv-light-dim { color:#b0a68c; border-color:#3d3829; }
-            .tsv-light-bright, .tsv-light-blinding { color:#e8d9a0; border-color:#4a4227; }
+            .tsv-light-dim { color:#e3c88d; border-color:#4a3f28; }
+            .tsv-light-bright, .tsv-light-blinding { color:#f0e0a0; border-color:#5c5128; }
 
             /* darkness degradation */
             #htc-scene.tsv-dark .tsv-chips { opacity:.45; }
@@ -623,15 +640,15 @@ window.TurnSceneView = (() => {
         if (dark)
             host.classList.add('tsv-dark');
         const chipClick = (e, title, buttons) => openMenu(e.clientX, Math.min(e.clientY, window.innerHeight - 260), title, buttons, handlers.onDraft, handlers.onTalkFocus);
-        // area header chip + description
-        const areaRow = el('div', 'tsv-zone');
-        const areaBtn = el('button', 'tsv-chip tsv-area', '📍 ' + (scene.area.display_name || scene.area.name));
+        // area banner: room name + light badge + description
+        const banner = el('div', 'tsv-room-banner');
+        const areaRow = el('div', 'tsv-room-top');
+        const areaBtn = el('button', 'tsv-room-name tsv-area', '📍 ' + (scene.area.display_name || scene.area.name));
         areaBtn.addEventListener('click', (e) => chipClick(e, scene.area.name, [
             { label: 'Examine the room', run: () => draftParts({ action: 'examine', item: 'room' }) },
             { label: 'Look around', run: () => draftParts({ action: 'look' }) },
+            { label: 'Search the room', run: () => draftParts({ action: 'search' }) },
             { label: 'Listen', run: () => draftParts({ action: 'listen' }) },
-            // Focus the speech row without changing the volume  -  the "just let me
-            // say something" affordance, kept distinct from the explicit volumes.
             { label: 'Speak…', talkFocus: true },
             { label: 'Say it to the room', talk: true, volume: 'say' },
             { label: 'Shout', talk: true, volume: 'shout' },
@@ -639,45 +656,51 @@ window.TurnSceneView = (() => {
         ]));
         attachHover(areaBtn, () => areaBtn, () => lookLines(scene, 'area', Object.assign({}, scene.area, { dark })));
         areaRow.appendChild(areaBtn);
-        // How much light there is, so "shapes in the gloom" reads as a
-        // measurement rather than a mood. Mirrors Lighting.light_to_level so
-        // the panel and the prose cannot disagree about what counts as dim.
         const lightPct = scene.area.light_level;
         if (typeof lightPct === 'number') {
             areaRow.appendChild(el('span', 'tsv-light tsv-light-' + lightBand(lightPct), `${LIGHT_LABEL[lightBand(lightPct)]} · ${Math.round(lightPct)}%`));
         }
-        host.appendChild(areaRow);
-        const desc = el('p', 'tsv-desc', dark ? 'shapes in the gloom  -  details are lost.' : (scene.area.desc || ''));
+        banner.appendChild(areaRow);
+        const desc = el('p', 'tsv-desc', dark ? 'shapes in the gloom - details are lost.' : (scene.area.desc || ''));
         if (desc.textContent)
-            host.appendChild(desc);
-        const zone = (label) => {
-            const z = el('div', 'tsv-zone');
-            z.appendChild(el('div', 'tsv-zlabel', label));
-            const chips = el('div', 'tsv-chips');
-            z.appendChild(chips);
-            host.appendChild(z);
-            return chips;
+            banner.appendChild(desc);
+        host.appendChild(banner);
+        const humanizeLabel = (raw, areaName) => {
+            let s = String(raw || '').trim();
+            if (!s)
+                return s;
+            if (areaName) {
+                const pref = areaName.toLowerCase().replace(/\s+/g, '_') + '-';
+                if (s.toLowerCase().startsWith(pref))
+                    s = s.slice(pref.length);
+                const prefSpace = areaName.toLowerCase() + '-';
+                if (s.toLowerCase().startsWith(prefSpace))
+                    s = s.slice(prefSpace.length);
+            }
+            if (s.includes('_') || s.includes('-')) {
+                s = s.replace(/[_-]+/g, ' ').replace(/\bback\b/i, '').replace(/\s+/g, ' ').trim();
+            }
+            return s;
         };
-        const mkChip = (parent, cls, labelText, onClick, hoverContent) => {
-            const chip = el('button', 'tsv-chip' + (cls ? ' ' + cls : ''), labelText);
-            chip.addEventListener('click', onClick);
-            if (hoverContent)
-                attachHover(chip, () => chip, hoverContent);
-            parent.appendChild(chip);
-            return chip;
-        };
-        // people
-        const peopleChips = zone('People here');
+        const deck = el('div', 'tsv-deck');
+        // Left card: People here (with portrait zoom + quick Whisper)
+        const peopleCard = el('div', 'tsv-card');
+        peopleCard.appendChild(el('div', 'tsv-zlabel', `People here (${scene.people.length})`));
+        const peopleChips = el('div', 'tsv-people-grid');
         if (!scene.people.length)
-            peopleChips.appendChild(el('span', 'tsv-hint', 'nobody.'));
+            peopleChips.appendChild(el('span', 'tsv-hint', 'nobody else here.'));
         for (const p of scene.people) {
-            const chip = mkChip(peopleChips, 'tsv-person', p.display_name, (e) => chipClick(e, p.display_name, buildPersonMenu(p, scene)), () => lookLines(scene, 'person', p));
+            const wrap = el('div', 'tsv-person-wrap');
+            const chip = el('button', 'tsv-chip tsv-person', p.display_name);
+            chip.addEventListener('click', (e) => chipClick(e, p.display_name, buildPersonMenu(p, scene)));
+            attachHover(chip, () => chip, () => lookLines(scene, 'person', p));
             const art = characterArt()?.artForNodeId(p.id);
             if (art && art.profile) {
                 const img = document.createElement('img');
                 img.className = 'tsv-avatar';
                 img.src = art.profile;
                 img.alt = '';
+                img.title = `Zoom ${p.display_name}'s portrait`;
                 img.addEventListener('click', (e) => {
                     e.stopPropagation();
                     characterArt()?.open({ name: p.display_name, nodeId: p.id });
@@ -685,35 +708,89 @@ window.TurnSceneView = (() => {
                 chip.insertBefore(img, chip.firstChild);
             }
             chip.title = '';
+            wrap.appendChild(chip);
+            const whisperBtn = el('button', 'tsv-person-quick', 'whisper');
+            whisperBtn.title = `Whisper privately to ${p.display_name}`;
+            whisperBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (handlers.onTalkFocus)
+                    handlers.onTalkFocus({ volume: 'whisper', target: p.display_name });
+            });
+            wrap.appendChild(whisperBtn);
+            peopleChips.appendChild(wrap);
         }
-        // items
-        const itemChips = zone('Things you can see');
-        if (!scene.items.length)
-            itemChips.appendChild(el('span', 'tsv-hint', 'nothing of note.'));
-        for (const item of scene.items) {
-            const label = dark ? 'something' : item.name;
-            mkChip(itemChips, '', label, (e) => chipClick(e, item.name, buildItemMenu(item, dark, undefined, scene)), () => lookLines(scene, 'item', item));
-        }
-        // ways
-        const wayChips = zone('Ways out');
+        peopleCard.appendChild(peopleChips);
+        deck.appendChild(peopleCard);
+        // Right card: Ways out + Things (with compact All / Ways / Things switcher)
+        const envCard = el('div', 'tsv-card');
+        const envHeader = el('div', 'tsv-zlabel');
+        envHeader.appendChild(el('span', undefined, 'Around you'));
+        const tabBar = el('div', 'tsv-tabbar');
+        const tabAll = el('button', 'tsv-tabbtn on', 'All');
+        const tabWays = el('button', 'tsv-tabbtn', `Ways (${scene.ways.length})`);
+        const tabThings = el('button', 'tsv-tabbtn', `Things (${scene.items.length})`);
+        tabBar.appendChild(tabAll);
+        tabBar.appendChild(tabWays);
+        tabBar.appendChild(tabThings);
+        envHeader.appendChild(tabBar);
+        envCard.appendChild(envHeader);
+        const waysZone = el('div', 'tsv-zone');
+        waysZone.appendChild(el('div', 'tsv-zlabel', 'Ways out'));
+        const wayChips = el('div', 'tsv-chips');
         if (!scene.ways.length)
             wayChips.appendChild(el('span', 'tsv-hint', 'no ways out.'));
+        const minimapApi = () => window.TurnMinimap;
         for (const way of scene.ways) {
             const shut = way.state !== 'open' && !way.see_through;
-            const markers = (way.state === 'locked' ? ' 🔒' : '') +
-                (way.state === 'blocked' ? ' ⛔' : '') +
-                (requiresGate(way) ? ' ⛰' : '');
-            const em = el('span', 'tsv-em', `${dark ? '' : way.direction}${markers}`);
+            const locked = way.state === 'locked' || way.state === 'blocked';
+            const cleanName = dark ? 'a way' : humanizeLabel(way.name, scene.area.name);
             const chip = el('button', 'tsv-chip tsv-exit' + (shut ? ' tsv-shut' : ''));
-            chip.appendChild(document.createTextNode((dark ? 'a way' : way.name) + ' '));
-            chip.appendChild(em);
+            chip.appendChild(document.createTextNode(cleanName));
+            if (!dark && way.to) {
+                chip.appendChild(el('span', 'tsv-exit-dest', ` -> ${way.to}`));
+            }
+            const badgeText = locked
+                ? (way.state === 'locked' ? '🔒 locked' : '⛔ blocked')
+                : (requiresGate(way) ? `⛰ ${requiresGate(way)}` : (shut ? 'shut' : 'open'));
+            const badgeCls = 'tsv-exit-badge' + (locked ? ' locked' : (shut ? ' shut' : ''));
+            chip.appendChild(el('span', badgeCls, badgeText));
             chip.addEventListener('click', (e) => chipClick(e, way.name, buildWayMenu(way, scene.you.conditions, scene.you.at_way_id, dark)));
+            chip.addEventListener('mouseenter', () => minimapApi()?.highlightWay?.(way.way_id || way.id || null));
+            chip.addEventListener('mouseleave', () => minimapApi()?.highlightWay?.(null));
             attachHover(chip, () => chip, () => lookLines(scene, 'exit', way));
             wayChips.appendChild(chip);
         }
+        waysZone.appendChild(wayChips);
+        envCard.appendChild(waysZone);
+        const thingsZone = el('div', 'tsv-zone');
+        thingsZone.appendChild(el('div', 'tsv-zlabel', 'Things you can see'));
+        const itemChips = el('div', 'tsv-chips');
+        if (!scene.items.length)
+            itemChips.appendChild(el('span', 'tsv-hint', 'nothing of note.'));
+        for (const item of scene.items) {
+            const shown = dark ? 'something' : String(item.display_name || item.name);
+            const chip = el('button', 'tsv-chip', shown);
+            chip.addEventListener('click', (e) => chipClick(e, item.name, buildItemMenu(item, dark, undefined, scene)));
+            attachHover(chip, () => chip, () => lookLines(scene, 'item', item));
+            itemChips.appendChild(chip);
+        }
+        thingsZone.appendChild(itemChips);
+        envCard.appendChild(thingsZone);
+        const setEnvFilter = (mode) => {
+            tabAll.classList.toggle('on', mode === 'all');
+            tabWays.classList.toggle('on', mode === 'ways');
+            tabThings.classList.toggle('on', mode === 'things');
+            waysZone.style.display = (mode === 'all' || mode === 'ways') ? '' : 'none';
+            thingsZone.style.display = (mode === 'all' || mode === 'things') ? '' : 'none';
+        };
+        tabAll.addEventListener('click', () => setEnvFilter('all'));
+        tabWays.addEventListener('click', () => setEnvFilter('ways'));
+        tabThings.addEventListener('click', () => setEnvFilter('things'));
+        deck.appendChild(envCard);
+        host.appendChild(deck);
         host.appendChild(el('div', 'tsv-hint', burstPending()
             ? 'Finishing your dash - pick the way you cross next, or wait to stop here.'
-            : 'hover = free look · click = what you can do with it · picks fill the draft, nothing fires until Act'));
+            : 'hover = free look · click = actions · picks fill the draft, nothing fires until Act'));
     }
     /** Convenience wrapper: fetch + renderScene, with inline error note. */
     async function render(charName, host, handlers) {

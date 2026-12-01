@@ -343,12 +343,44 @@ const TurnFeedModule = (() => {
         return rawEntries.map(parseEntry).filter((e): e is ParsedEntry => Boolean(e));
     }
 
+    let _sceneNameMap = new Map<string, string>();
+
+    function setScenePeople(people: Array<{ name?: string; display_name?: string }> | null | undefined): void {
+        _sceneNameMap = new Map<string, string>();
+        if (!Array.isArray(people)) return;
+        for (const p of people) {
+            const display = String(p.display_name || p.name || '').trim();
+            if (!display) continue;
+            if (p.name) _sceneNameMap.set(String(p.name).trim().toLowerCase(), display);
+            if (p.display_name) _sceneNameMap.set(String(p.display_name).trim().toLowerCase(), display);
+        }
+    }
+
+    function _stripDuplicateActorPrefix(actor: string | null, text: string): string {
+        let clean = (text || '').trim();
+        if (!actor || !clean) return clean;
+        const lowerActor = actor.trim().toLowerCase();
+        const bracketPrefix = '[' + lowerActor + ']';
+        if (clean.toLowerCase().startsWith(bracketPrefix)) {
+            clean = clean.slice(bracketPrefix.length).trim();
+        }
+        if (clean.toLowerCase().startsWith(lowerActor + ' ')) {
+            clean = clean.slice(actor.trim().length).trim();
+        }
+        return clean;
+    }
+
     function isObserverVisible(parsed: ParsedEntry | null): boolean {
         if (!parsed) return false;
         if (parsed.type === 'thought' || parsed.type === 'recall' || parsed.type === 'system') return false;
-        if (parsed.type === 'action' && /^(think|observe|decide|react)/i.test(parsed.content)) return false;
+        if (parsed.type === 'action' && /^(plan|replan|think|observe|decide|react)\b/i.test(parsed.content.trim())) return false;
         if (parsed.type === 'action' && /replanned/i.test(parsed.content)) return false;
+        if (parsed.type === 'emote') {
+            const stripped = _stripDuplicateActorPrefix(parsed.actor, parsed.content).replace(/[.!?\s]+$/g, '').toLowerCase();
+            if (!stripped || stripped === 'none' || stripped === 'nothing') return false;
+        }
         if (parsed.type === 'result' && /Welcome to|Available Commands:/i.test(parsed.content)) return false;
+        if (parsed.type === 'result' && /^You pause to gather your thoughts and form a plan\.?$/i.test(parsed.content.trim())) return false;
         return true;
     }
 
@@ -358,8 +390,10 @@ const TurnFeedModule = (() => {
 
     function observerName(actorName: string | null): string {
         if (!actorName) return 'someone';
-        const activePlayer = (typeof worldState !== 'undefined' && worldState.data && worldState.data.activePlayer) ? worldState.data.activePlayer : null;
+        const activePlayer = activePlayerName();
         if (!activePlayer || actorName === activePlayer) return actorName;
+        const mapped = _sceneNameMap.get(actorName.trim().toLowerCase());
+        if (mapped) return mapped;
         const desc = (worldState.data && worldState.data.players && worldState.data.players[actorName]) ? (worldState.data.players[actorName].description || '') : '';
         if (typeof PromptBuilder !== 'undefined' && typeof PromptBuilder.anonymousName === 'function') {
             return PromptBuilder.anonymousName(activePlayer, actorName, desc) || actorName;
@@ -371,7 +405,7 @@ const TurnFeedModule = (() => {
         const entries = structuredEntries(rawEntries).filter(isObserverVisible);
         if (!entries.length) return '';
 
-        const playerName = (typeof worldState !== 'undefined' && worldState.data && worldState.data.activePlayer) ? worldState.data.activePlayer : 'You';
+        const playerName = activePlayerName() || 'You';
         const sentences: string[] = [];
 
         for (const e of entries) {
@@ -384,7 +418,8 @@ const TurnFeedModule = (() => {
                 const cleaned = e.content.replace(/^(go|approach|dash|open|close|take|drop|use|examine|attack|grab|lead|steal|give|rest|wait|stand|escape|struggle)\s+/i, '').trim();
                 if (cleaned) sentences.push(actor + ' ' + cleaned);
             } else if (e.type === 'emote') {
-                sentences.push(e.content);
+                const body = _stripDuplicateActorPrefix(e.actor, e.content);
+                if (body) sentences.push(actor + ' ' + body);
             } else if (e.type === 'result') {
                 const t = truncateResult(e.content, 140);
                 if (t) sentences.push(t);
@@ -401,7 +436,7 @@ const TurnFeedModule = (() => {
         const entries = structuredEntries(rawEntries);
         if (!entries.length) return '';
 
-        const playerName = (typeof worldState !== 'undefined' && worldState.data && worldState.data.activePlayer) ? worldState.data.activePlayer : 'You';
+        const playerName = activePlayerName() || 'You';
         const actors = new Set<string>();
         const byActor = new Map<string, ParsedEntry[]>();
 
@@ -418,7 +453,14 @@ const TurnFeedModule = (() => {
             const list = byActor.get(actor) || [];
             const speech = list.filter((e: ParsedEntry) => e.type === 'speech' || e.type === 'whisper').map((e: ParsedEntry) => '"' + e.content + '"').join(', ');
             const actions = list.filter((e: ParsedEntry) => e.type === 'action').map((e: ParsedEntry) => e.content).join(', ');
-            const emotes = list.filter((e: ParsedEntry) => e.type === 'emote').map((e: ParsedEntry) => e.content).join(', ');
+            const emotes = list
+                .filter((e: ParsedEntry) => e.type === 'emote')
+                .map((e: ParsedEntry) => _stripDuplicateActorPrefix(actor, e.content))
+                .filter((t: string) => {
+                    const norm = t.replace(/[.!?\s]+$/g, '').toLowerCase();
+                    return !!norm && norm !== 'none' && norm !== 'nothing';
+                })
+                .join(', ');
             const bits: string[] = [];
             if (speech) bits.push('said ' + speech);
             if (emotes) bits.push(emotes);
@@ -440,21 +482,22 @@ const TurnFeedModule = (() => {
         const style = document.createElement('style');
         style.id = 'tf-styles';
         style.textContent = `
-            .tf-summary { color:#e8c49a; font-size:12px; line-height:1.5; padding:6px 10px 8px; background:#241a10; border:1px solid #40301c; border-radius:8px; margin-bottom:8px; }
+            .tf-summary { color:#e8c49a; font-size:12px; line-height:1.5; padding:7px 10px 8px; background:#241a10; border:1px solid #40301c; border-radius:8px; margin-bottom:8px; }
             .tf-summary b { color:#ffb37a; }
-            .tf-toggle { display:inline-flex; gap:4px; margin-left:8px; vertical-align:middle; }
-            .tf-toggle button { background:#1d212a; border:1px solid #2a303b; color:#8b95a1; border-radius:6px; padding:3px 8px; font-size:10.5px; cursor:pointer; }
-            .tf-toggle button.on { background:#2b1f42; color:#d9baff; border-color:#4a3668; }
+            .tf-toggle { display:flex; align-items:center; justify-content:flex-end; gap:4px; margin:0 0 8px; }
+            .tf-toggle button { background:#1d212a; border:1px solid #2a303b; color:#8b95a1; border-radius:6px; padding:3px 9px; font-size:10.5px; cursor:pointer; }
+            .tf-toggle button:hover { color:#d2dae5; border-color:#3f4959; }
+            .tf-toggle button.on { background:#2b1f42; color:#d9baff; border-color:#5b4286; font-weight:600; }
             .tf-turn-marker { font-size:10.5px; text-transform:uppercase; letter-spacing:1px; color:#78828e; margin:8px 0 6px; display:flex; align-items:center; gap:8px; }
             .tf-turn-marker::after { content:""; flex:1; border-top:1px solid #232932; }
-            .tf-group { margin-bottom:10px; padding-left:8px; border-left:2px solid #232932; }
+            .tf-group { margin-bottom:9px; padding-left:8px; border-left:2px solid #232932; }
             .tf-group.tf-you { border-left-color:#4f9cf9; }
             .tf-group.tf-other { border-left-color:#d9baff; }
             .tf-group.tf-world { border-left-color:#3a4350; }
             .tf-row { display:flex; gap:8px; padding:3px 0; line-height:1.45; font-size:12px; }
             .tf-icon { width:18px; text-align:center; flex:none; opacity:.9; }
             .tf-body { min-width:0; }
-            .tf-actor { font-weight:600; color:#e6e8ee; margin-right:4px; }
+            .tf-actor { font-weight:600; color:#e6e8ee; margin-right:5px; }
             .tf-actor.tf-you { color:#ffb37a; }
             .tf-actor.tf-other { color:#d9baff; }
             .tf-actor.tf-world { color:#6b7686; }
@@ -467,6 +510,21 @@ const TurnFeedModule = (() => {
             .tf-system { color:#6b7686; font-style:italic; }
             .tf-meta { font-size:10.5px; color:#55606c; margin-top:2px; }
             .tf-badge { display:inline-block; font-size:10px; padding:1px 6px; border-radius:999px; background:#1d212a; border:1px solid #2a303b; color:#8b95a1; margin-left:6px; vertical-align:middle; }
+            .tf-recap-card { background:linear-gradient(180deg, rgba(56,39,18,0.68), rgba(34,25,14,0.72)); border:1px solid #594022; border-left:3px solid #e3a857; border-radius:8px; padding:6px 11px; }
+            .tf-recap-card.quiet { padding:5px 11px; background:rgba(34,25,14,0.45); border-color:#44321c; }
+            .tf-recap-head { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+            .tf-recap-title { font-size:10.5px; text-transform:uppercase; letter-spacing:1.1px; color:#f2c179; font-weight:700; flex:none; }
+            .tf-recap-count { font-size:10.5px; color:#b89464; background:rgba(24,18,10,0.55); border:1px solid #4d371d; border-radius:999px; padding:1px 7px; flex:none; }
+            .tf-recap-inline { font-size:11.5px; color:#b89d79; font-style:italic; min-width:0; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+            .tf-recap-toggle { margin-left:auto; background:none; border:0; color:#c8a472; font-size:11px; cursor:pointer; padding:1px 4px; flex:none; }
+            .tf-recap-toggle:hover { color:#ffe0b2; }
+            .tf-recap-body { margin-top:5px; display:flex; flex-direction:column; gap:2px; max-height:105px; overflow-y:auto; font-size:12px; line-height:1.42; color:#efd8ba; }
+            .tf-recap-body.collapsed { display:none; }
+            .tf-recap-item { display:flex; gap:6px; align-items:baseline; }
+            .tf-recap-actor { font-weight:600; color:#ffd08a; flex:none; }
+            .tf-recap-actor.you { color:#8ac0ff; }
+            .tf-recap-text { color:#ecd8be; min-width:0; }
+            .tf-recap-quiet { color:#a98d69; font-style:italic; font-size:11.5px; }
         `;
         document.head.appendChild(style);
     }
@@ -489,6 +547,123 @@ const TurnFeedModule = (() => {
         return ws.activePlayer
             || (ws.data && (ws.data.activePlayer || ws.data.active_player))
             || null;
+    }
+
+    let _recapCollapsed = false;
+
+    /**
+     * Render a pinned current-area recap card into *host* (Concept B Chronicle Desk).
+     * Summarizes recent observable entries grouped by actor without silent truncation
+     * and strips meta-plan / placeholder-emote clutter.
+     */
+    function renderRecap(host: HTMLElement | null, limit = 14, entries: FeedEntry[] | null = null): void {
+        if (!host) return;
+        install();
+        ensureFeedStyles();
+        host.textContent = '';
+
+        const raw = (entries || _scopedRing()).slice(-limit);
+        const visible = structuredEntries(raw).filter(isObserverVisible);
+        const playerName = activePlayerName() || 'You';
+
+        const byActor = new Map<string, { label: string; isPlayer: boolean; speech: string[]; emotes: string[]; actions: string[]; results: string[] }>();
+        for (const e of visible) {
+            const isPlayer = !e.actor || e.actor === 'You' || e.actor === playerName;
+            const key = isPlayer ? '__you__' : String(e.actor);
+            if (!byActor.has(key)) {
+                byActor.set(key, {
+                    label: isPlayer ? 'You' : observerName(e.actor),
+                    isPlayer,
+                    speech: [],
+                    emotes: [],
+                    actions: [],
+                    results: [],
+                });
+            }
+            const bucket = byActor.get(key)!;
+            if (e.type === 'speech') {
+                bucket.speech.push('"' + e.content + '"');
+            } else if (e.type === 'whisper') {
+                bucket.speech.push(isPlayer ? 'whispered "' + e.content + '"' : 'whispered quietly');
+            } else if (e.type === 'emote') {
+                const body = _stripDuplicateActorPrefix(e.actor, e.content);
+                if (body) bucket.emotes.push(body);
+            } else if (e.type === 'action') {
+                if (e.content) bucket.actions.push(e.content);
+            } else if (e.type === 'result' && e.content) {
+                bucket.results.push(e.content);
+            }
+        }
+
+        const rows: Array<{ label: string; isPlayer: boolean; summary: string }> = [];
+        for (const bucket of byActor.values()) {
+            const clauses: string[] = [];
+            if (bucket.speech.length) clauses.push('said ' + bucket.speech.join(', '));
+            if (bucket.actions.length) clauses.push(bucket.actions.join('; '));
+            if (bucket.emotes.length) clauses.push(bucket.emotes.join('; '));
+            if (!clauses.length && bucket.results.length) clauses.push(bucket.results.join(' '));
+            if (clauses.length) {
+                rows.push({ label: bucket.label, isPlayer: bucket.isPlayer, summary: clauses.join(' - ') });
+            }
+        }
+
+        const card = document.createElement('div');
+        card.className = 'tf-recap-card' + (!rows.length ? ' quiet' : '');
+
+        const head = document.createElement('div');
+        head.className = 'tf-recap-head';
+        const title = document.createElement('span');
+        title.className = 'tf-recap-title';
+        title.textContent = 'What just happened here';
+        head.appendChild(title);
+
+        const count = document.createElement('span');
+        count.className = 'tf-recap-count';
+        count.textContent = visible.length ? `${visible.length} observable` : 'quiet';
+        head.appendChild(count);
+
+        if (!rows.length) {
+            const inlineQuiet = document.createElement('span');
+            inlineQuiet.className = 'tf-recap-inline';
+            inlineQuiet.textContent = 'Nobody else has acted in this area yet.';
+            head.appendChild(inlineQuiet);
+            card.appendChild(head);
+            host.appendChild(card);
+            return;
+        }
+
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = 'tf-recap-toggle';
+        toggleBtn.textContent = _recapCollapsed ? '▸ show' : '▾ hide';
+        head.appendChild(toggleBtn);
+        card.appendChild(head);
+
+        const body = document.createElement('div');
+        body.className = 'tf-recap-body' + (_recapCollapsed ? ' collapsed' : '');
+
+        toggleBtn.addEventListener('click', () => {
+            _recapCollapsed = !_recapCollapsed;
+            body.classList.toggle('collapsed', _recapCollapsed);
+            toggleBtn.textContent = _recapCollapsed ? '▸ show' : '▾ hide';
+        });
+
+        for (const r of rows) {
+            const item = document.createElement('div');
+            item.className = 'tf-recap-item';
+            const actorSpan = document.createElement('span');
+            actorSpan.className = 'tf-recap-actor' + (r.isPlayer ? ' you' : '');
+            actorSpan.textContent = r.label + ':';
+            const txtSpan = document.createElement('span');
+            txtSpan.className = 'tf-recap-text';
+            txtSpan.textContent = r.summary;
+            item.appendChild(actorSpan);
+            item.appendChild(txtSpan);
+            body.appendChild(item);
+        }
+
+        card.appendChild(body);
+        host.appendChild(card);
     }
 
     function renderStructured(host: HTMLElement, limit = 14, entries: FeedEntry[] | null = null): void {
@@ -515,17 +690,18 @@ const TurnFeedModule = (() => {
         detailedBtn.textContent = 'Detailed';
         toggle.appendChild(conciseBtn);
         toggle.appendChild(detailedBtn);
-        host.appendChild(toggle);
 
         const useConcise = () => {
+            _observerMode = true;
             conciseBtn.classList.add('on');
             detailedBtn.classList.remove('on');
-            renderObserverFeed(host, tail);
+            renderObserverFeed(host, tail, toggle);
         };
         const useDetailed = () => {
+            _observerMode = false;
             detailedBtn.classList.add('on');
             conciseBtn.classList.remove('on');
-            renderDetailedFeed(host, limit);
+            renderDetailedFeed(host, limit, entries, toggle);
         };
 
         conciseBtn.addEventListener('click', useConcise);
@@ -535,8 +711,11 @@ const TurnFeedModule = (() => {
         else useDetailed();
     }
 
-    function renderObserverFeed(host: HTMLElement, rawEntries: FeedEntry[]): void {
+    function renderObserverFeed(host: HTMLElement, rawEntries: FeedEntry[], toggleEl?: HTMLElement): void {
         host.textContent = '';
+        ensureFeedStyles();
+        if (toggleEl) host.appendChild(toggleEl);
+
         if (!rawEntries.length) {
             const empty = document.createElement('div');
             empty.className = 'tfd-line tfd-empty';
@@ -544,8 +723,6 @@ const TurnFeedModule = (() => {
             host.appendChild(empty);
             return;
         }
-
-        ensureFeedStyles();
 
         const narrative = buildConciseNarrative(rawEntries);
         const sumEl = document.createElement('div');
@@ -636,7 +813,7 @@ const TurnFeedModule = (() => {
                 body.appendChild(contentEl);
             } else if (parsed.type === 'emote') {
                 contentEl.className = 'tf-emote';
-                contentEl.textContent = parsed.content;
+                contentEl.textContent = _stripDuplicateActorPrefix(parsed.actor, parsed.content);
                 body.appendChild(contentEl);
             } else if (parsed.type === 'result') {
                 contentEl.className = 'tf-result';
@@ -657,10 +834,13 @@ const TurnFeedModule = (() => {
         }
     }
 
-    function renderDetailedFeed(host: HTMLElement, limit = 14): void {
+    function renderDetailedFeed(host: HTMLElement, limit = 14, entries: FeedEntry[] | null = null, toggleEl?: HTMLElement): void {
         install();
         host.textContent = '';
-        const tail = _scopedRing().slice(-limit);
+        ensureFeedStyles();
+        if (toggleEl) host.appendChild(toggleEl);
+
+        const tail = (entries || _scopedRing()).slice(-limit);
         if (!tail.length) {
             const empty = document.createElement('div');
             empty.className = 'tfd-line tfd-empty';
@@ -668,8 +848,6 @@ const TurnFeedModule = (() => {
             host.appendChild(empty);
             return;
         }
-
-        ensureFeedStyles();
 
         const summary = buildSummary(tail);
         const sumEl = document.createElement('div');
@@ -751,7 +929,7 @@ const TurnFeedModule = (() => {
                 body.appendChild(contentEl);
             } else if (parsed.type === 'emote') {
                 contentEl.className = 'tf-emote';
-                contentEl.textContent = parsed.content;
+                contentEl.textContent = _stripDuplicateActorPrefix(parsed.actor, parsed.content);
                 body.appendChild(contentEl);
             } else if (parsed.type === 'result') {
                 contentEl.className = 'tf-result';
@@ -804,7 +982,7 @@ const TurnFeedModule = (() => {
         return _observerMode;
     }
 
-    return { render, markTurnEnd, digest, clearDigest, parseEntry, structuredEntries, buildSummary, setObserverMode, getObserverMode, activePlayerName };
+    return { render, renderRecap, setScenePeople, markTurnEnd, digest, clearDigest, parseEntry, structuredEntries, buildSummary, setObserverMode, getObserverMode, activePlayerName };
 })();
 
 (window as unknown as { TurnFeed: typeof TurnFeedModule }).TurnFeed = TurnFeedModule;

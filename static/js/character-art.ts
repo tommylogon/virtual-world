@@ -157,8 +157,13 @@
     // ── portrait viewer (DOM) ────────────────────────────────────────
 
     let _overlay: HTMLElement | null = null;
+    let _escHandler: ((e: KeyboardEvent) => void) | null = null;
 
     function close(): void {
+        if (_escHandler) {
+            document.removeEventListener('keydown', _escHandler, true);
+            _escHandler = null;
+        }
         if (_overlay) { _overlay.remove(); _overlay = null; }
     }
 
@@ -194,7 +199,7 @@
 
         const root = document.createElement('div');
         root.id = 'character-portrait';
-        root.style.cssText = 'position:fixed;inset:0;z-index:1450;background:rgba(0,0,0,0.82);'
+        root.style.cssText = 'position:fixed;inset:0;z-index:13500;background:rgba(0,0,0,0.82);'
             + 'display:flex;align-items:center;justify-content:center;cursor:zoom-out;';
         const hasBoth = !!(full && profile && full !== profile);
         root.replaceChildren(document.createRange().createContextualFragment(`
@@ -211,6 +216,14 @@
         root.addEventListener('click', close);
         document.body.appendChild(root);
         _overlay = root;
+        _escHandler = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                close();
+            }
+        };
+        document.addEventListener('keydown', _escHandler, true);
 
         root.querySelectorAll<HTMLElement>('.cp-tab').forEach(btn => {
             btn.addEventListener('click', (e) => {
